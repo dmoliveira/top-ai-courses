@@ -1,0 +1,45 @@
+# Top AI Courses Online
+
+[![Updated 2026](https://img.shields.io/badge/updated-2026-blue)](./docs/data/courses.json)
+[![Free and Paid](https://img.shields.io/badge/courses-free%20%2B%20paid-success)](./docs/)
+[![GitHub Pages Ready](https://img.shields.io/badge/GitHub%20Pages-ready-black)](./docs/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](./LICENSE)
+
+SEO-focused static directory of the **best AI courses online**, covering both **free** and **paid** picks across generative AI, machine learning, prompt engineering, LLMs, and AI engineering.
+
+Created by **[Diego Marinho](https://dmoliveira.github.io/my-cv-public/cv/human/)**.
+
+## What this includes
+
+- curated directory of high-signal AI courses
+- free, paid, and free-to-audit filtering
+- topic landing pages and selective provider landing pages
+- course detail pages with editorial notes, skills, prerequisites, and pricing context
+- methodology, sitemap, robots.txt, JSON-LD, and canonical tags
+- static site ready for **GitHub Pages** from `/docs`
+
+## Open the site locally
+
+Rebuild the site first:
+
+```bash
+python3 scripts/build_site.py
+```
+
+Then serve `/docs` locally because the site loads JSON with `fetch()`:
+
+```bash
+python3 -m http.server 8000 -d docs
+```
+
+- Main site: [http://localhost:8000/index.html](http://localhost:8000/index.html)
+- Free AI courses: [http://localhost:8000/free-ai-courses.html](http://localhost:8000/free-ai-courses.html)
+- Methodology: [http://localhost:8000/methodology.html](http://localhost:8000/methodology.html)
+
+## Rebuild
+
+```bash
+python3 scripts/build_site.py
+```
+
+The build script validates the dataset, generates static pages, and checks core SEO/link integrity before writing a success message.
