@@ -256,6 +256,7 @@ input, select {
 }
 
 .pagination-bar { align-items: center; justify-content: space-between; margin: 18px 0; }
+.pagination-bar[hidden] { display: none; }
 .quiet-button { justify-self: end; }
 
 .course-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }

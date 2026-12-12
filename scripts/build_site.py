@@ -4,7 +4,6 @@ from __future__ import annotations
 import json
 import re
 from collections import defaultdict
-from datetime import datetime, timezone
 from html import escape
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
@@ -748,10 +747,8 @@ def build_site() -> list[str]:
         f"User-agent: *\nAllow: /\n\nSitemap: {SITE['base_url']}/sitemap.xml\n",
     )
     sitemap_entries = [path_to_url(SITE["base_url"], "" if path == "index.html" else path) for path in written_paths]
-    lastmod = datetime.now(timezone.utc).date().isoformat()
-    sitemap = "\n".join(
-        f"  <url><loc>{escape(url)}</loc><lastmod>{lastmod}</lastmod></url>" for url in sitemap_entries
-    )
+    # The catalog records years, not exact page revisions. A rebuild is not an edit.
+    sitemap = "\n".join(f"  <url><loc>{escape(url)}</loc></url>" for url in sitemap_entries)
     write_file(DOCS_DIR / "sitemap.xml", f"<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n{sitemap}\n</urlset>\n")
 
     validate_generated(written_paths)
