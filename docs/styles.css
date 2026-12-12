@@ -277,6 +277,8 @@ h3 { font-size: 1.08rem; }
 #plan-order li + li { border-top: 1px solid var(--line); }
 #plan-order li > div { display: flex; gap: .4rem; align-items: center; padding: .45rem 0; }
 #plan-order a { flex: 1; min-width: 0; overflow-wrap: anywhere; color: var(--accent); }
+#plan-order .course-check { font-size: .88rem; margin-right: .3rem; }
+#plan-order li:has(input:checked) a { color: var(--muted); }
 #plan-order button { min-height: 44px; min-width: 44px; padding: .45rem; }
 .study-plan h3 { margin: 0 0 .3rem; }
 .study-plan progress { display: block; width: 100%; height: .65rem; margin-top: .45rem; accent-color: var(--accent); }
@@ -407,6 +409,9 @@ html:has(#compare-tray:not([hidden])) { scroll-padding-bottom: 90px; }
   #clear-filters { justify-self: stretch; }
   .controls-wide select { padding: 10px 6px; font-size: .9rem; }
   #compare-tray { padding: 7px; gap: 5px; }
+  #plan-order li > div { flex-wrap: wrap; }
+  #plan-order a { flex-basis: 100%; }
+  #plan-order .course-check { margin-right: auto; gap: .35rem; }
   #compare-count { font-size: .8rem; }
   #compare-grid section { grid-template-columns: minmax(0,1fr); gap: .65rem; }
   #compare-grid strong { position: static; clip-path: none; width: auto; height: auto; display: block; font-size: .86rem; color: var(--accent); }

@@ -36,6 +36,56 @@ const saved = new Set();
 const completed = new Set();
 let temporary = false;
 
+function directoryState() {
+  const current = new URLSearchParams(location.search);
+  const params = new URLSearchParams();
+  for (const key of ["q", "price", "level", "topic", "provider", "pace", "certificate", "saved", "unfinished", "page", "compare"]) {
+    if (current.get(key)) params.set(key, current.get(key));
+  }
+  return params;
+}
+
+function initCourseLinks(courses) {
+  // Resolve context only for the link being followed, including new-tab actions.
+  function prepare(event) {
+    const link = event.target.closest('a[href^="./courses/"]');
+    if (!link) return;
+    const params = directoryState();
+    params.set("via", link.closest("#comparison") ? "compare" : link.closest("#study-plan") ? "plan" : "directory");
+    link.setAttribute("href", `${link.getAttribute("href").split("?")[0]}?${params}`);
+  }
+  const directory = byId("directory");
+  for (const type of ["click", "auxclick", "contextmenu"]) directory.addEventListener(type, prepare, true);
+
+  const match = /^#(course|plan)-(.+)$/.exec(location.hash);
+  if (!match) return;
+  const course = courses.find(item => item.slug === match[2]);
+  if (!course) return;
+  let target;
+  if (match[1] === "plan" && !byId("study-plan").hidden) {
+    const row = Array.from(byId("plan-order").children).find(item => item.dataset.slug === course.slug);
+    if (row) {
+      row.closest("details").open = true;
+      target = row.querySelector("a");
+    }
+  } else if (!course.card.hidden) target = course.card.querySelector("h3 a");
+  target ??= byId("directory-count");
+  target.focus({ preventScroll: true });
+  target.scrollIntoView({ block: "center" });
+  history.replaceState(history.state, "", location.pathname + location.search);
+}
+
+function initReturnLink(slug) {
+  const via = new URLSearchParams(location.search).get("via");
+  if (!["compare", "plan", "directory"].includes(via)) return;
+  const back = document.querySelector(".crumbs a");
+  const url = new URL("../index.html", location.href);
+  url.search = directoryState();
+  url.hash = via === "compare" ? "comparison" : `${via === "plan" ? "plan" : "course"}-${slug}`;
+  back.href = url.href;
+  back.textContent = via === "compare" ? "Back to comparison" : via === "plan" ? "Back to study plan" : "Back to results";
+}
+
 function initShortlist() {
   const buttons = [];
   function store(key, entries, actions) {
@@ -82,7 +132,7 @@ function initShortlist() {
       else completed.delete(slug);
       store(COMPLETE_KEY, completed, actions);
       window.dispatchEvent(new Event("shortlist"));
-      if (node.hidden) byId("unfinished-only")?.focus();
+      if (node.hidden && !byId("plan-order")?.contains(document.activeElement)) byId("unfinished-only")?.focus();
     };
     function update() {
       const active = saved.has(slug);
@@ -102,6 +152,7 @@ function initShortlist() {
     };
     actions.append(button, label);
     if (node.dataset.saveDetail) {
+      initReturnLink(slug);
       const plan = document.createElement("a");
       plan.href = "../index.html?saved=1#directory";
       plan.className = "text-link";
@@ -160,9 +211,13 @@ function initPlan(courses, saveOrder) {
   }
   function makeRow(course) {
     const row = document.createElement("li");
+    row.dataset.slug = course.slug;
     const body = document.createElement("div");
     const link = course.card.querySelector("h3 a").cloneNode(true);
-    body.append(link);
+    const label = course.card.querySelector(".course-check").cloneNode(true);
+    label.hidden = false;
+    label.querySelector("input").onchange = () => course.card.querySelector(".course-check input").click();
+    body.append(link, label);
     for (const [label, symbol, offset] of [["earlier", "↑", -1], ["later", "↓", 1]]) {
       const button = document.createElement("button");
       button.className = "page-button";
@@ -175,11 +230,12 @@ function initPlan(courses, saveOrder) {
     return row;
   }
   function sync() {
+    const focused = order.contains(document.activeElement) ? document.activeElement : null;
     plan = Array.from(saved, slug => index.get(slug)).filter(Boolean);
     const pending = plan.find(course => !completed.has(course.slug));
     next.hidden = !pending;
     if (pending) {
-      next.href = pending.card.querySelector("h3 a").href;
+      next.setAttribute("href", pending.card.querySelector("h3 a").getAttribute("href"));
       next.textContent = `Up next: ${pending.title} →`;
     }
     status.textContent = "";
@@ -189,11 +245,15 @@ function initPlan(courses, saveOrder) {
       const [earlier, later] = row.querySelectorAll("button");
       earlier.disabled = !i;
       later.disabled = i === plan.length - 1;
-      row.querySelector("a").textContent = `${completed.has(course.slug) ? "✓ " : ""}${course.title}`;
+      row.querySelector("input").checked = completed.has(course.slug);
       return row;
     });
     if (order.children.length !== ordered.length || ordered.some((row, i) => order.children[i] !== row)) {
       order.replaceChildren(...ordered);
+    }
+    if (focused && (document.activeElement !== focused || focused.disabled)) {
+      const fallback = focused.isConnected ? focused.closest("li").querySelector("a") : byId("saved-only");
+      (focused.isConnected && !focused.disabled ? focused : fallback).focus({ preventScroll: true });
     }
   }
   byId("plan-export").onclick = () => exportPlan(plan);
@@ -457,6 +517,7 @@ function initDirectory() {
   initComparison(courses, params);
   window.addEventListener("shortlist", draw);
   draw();
+  initCourseLinks(courses);
 }
 
 initTheme();
