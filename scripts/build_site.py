@@ -368,11 +368,18 @@ def build_home(data: dict) -> tuple[str, str]:
             <a class="text-link" id="plan-next"></a>
             <details>
               <summary>Arrange study order</summary>
+              <p class="muted">Use the arrow buttons or Alt + ↑/↓ on a row. Saved results follow this order.</p>
               <ol id="plan-order"></ol>
               <span role="status" id="order-status"></span>
             </details>
           </div>
         </section>
+        <details id="restore-plan" hidden>
+          <summary>Import a study plan (.md)</summary>
+          <p class="muted">Choose a plan downloaded here. New courses go at the end in file order. Checked courses become complete. Your existing order and completed courses are kept.</p>
+          <label>Study plan file <input id="plan-file" type="file" accept=".md,text/markdown"></label>
+          <p id="import-status" role="status"></p>
+        </details>
         <p id="directory-count" class="muted" role="status" tabindex="-1">Showing all {len(courses)} curated courses.</p>
         {course_list(cards, 'No courses match. Try a different search or clear the filters.')}
         <div id=\"directory-pagination\" class=\"pagination-bar\" hidden>

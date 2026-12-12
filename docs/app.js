@@ -110,6 +110,9 @@ function initShortlist() {
         if (Array.isArray(ids)) for (const id of ids) entries.add(id);
       } catch { /* A shortlist still works without persistence. */ }
     }
+    syncButtons();
+  }
+  function syncButtons() {
     for (const update of buttons) update();
     window.dispatchEvent(new Event("shortlist"));
   }
@@ -136,10 +139,12 @@ function initShortlist() {
     };
     function update() {
       const active = saved.has(slug);
-      button.textContent = active ? "★ Saved" : "☆ Save";
-      button.setAttribute("aria-pressed", String(active));
-      label.hidden = !active;
-      check.checked = completed.has(slug);
+      if (button.getAttribute("aria-pressed") !== String(active)) {
+        button.textContent = active ? "★ Saved" : "☆ Save";
+        button.setAttribute("aria-pressed", String(active));
+        label.hidden = !active;
+      }
+      if (check.checked !== completed.has(slug)) check.checked = completed.has(slug);
     }
     buttons.push(update);
     button.onclick = () => {
@@ -166,11 +171,60 @@ function initShortlist() {
     if (!event.key || event.key === SAVED_KEY || event.key === COMPLETE_KEY) refresh();
   });
   window.addEventListener("pageshow", event => { if (event.persisted) refresh(); });
-  return slugs => {
+  return (slugs, finished = []) => {
     saved.clear();
     for (const slug of slugs) saved.add(slug);
     store(SAVED_KEY, saved, byId("study-plan"));
-    window.dispatchEvent(new Event("shortlist"));
+    if (finished.length) {
+      for (const slug of finished) completed.add(slug);
+      store(COMPLETE_KEY, completed, byId("study-plan"));
+    }
+    syncButtons();
+  };
+}
+
+function initPlanImport(courses, saveOrder) {
+  const fileInput = byId("plan-file");
+  const message = byId("import-status");
+  const catalog = new Map(courses.map(course => [course.card.querySelector(".compact-link").href, course.slug]));
+  fileInput.onchange = async () => {
+    const file = fileInput.files[0];
+    if (!file) return;
+    fileInput.value = "";
+    if (file.size > 256 * 1024) {
+      message.textContent = "Choose a study plan smaller than 256 KiB.";
+      return;
+    }
+    let text;
+    try {
+      text = await file.text();
+    } catch {
+      message.textContent = "Could not read this file. Choose it again.";
+      return;
+    }
+    // Use the provider links as identifiers. Imported text never becomes page content.
+    const incoming = new Set();
+    const finished = new Set();
+    let recognized = false;
+    for (const [index, line] of text.split(/\r?\n/).entries()) {
+      if (!line.trimStart().startsWith("- [")) continue;
+      const match = /^- \[([ xX])\] \[.+\]\(<([^>]+)>\)$/.exec(line.trim());
+      const slug = match && catalog.get(match[2]);
+      if (!slug) {
+        message.textContent = `Line ${index + 1} is not a recognized course. Nothing imported.`;
+        return;
+      }
+      recognized = true;
+      if (!saved.has(slug)) incoming.add(slug);
+      if (match[1] !== " " && !completed.has(slug)) finished.add(slug);
+    }
+    if (!incoming.size && !finished.size) {
+      message.textContent = recognized ? "Your study plan is already up to date." : "No course checkboxes found.";
+      return;
+    }
+    saveOrder([...saved, ...incoming], [...finished]);
+    message.textContent = `Added ${incoming.size} · Marked complete: ${finished.size}.` +
+      (temporary ? " Changes last for this page only." : "");
   };
 }
 
@@ -212,6 +266,14 @@ function initPlan(courses, saveOrder) {
   function makeRow(course) {
     const row = document.createElement("li");
     row.dataset.slug = course.slug;
+    row.onkeydown = event => {
+      if (!event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return;
+      if (!["ArrowUp", "ArrowDown"].includes(event.key)) return;
+      event.preventDefault();
+      const active = document.activeElement;
+      move(course, event.key === "ArrowUp" ? -1 : 1);
+      if (!active.disabled) active.focus();
+    };
     const body = document.createElement("div");
     const link = course.card.querySelector("h3 a").cloneNode(true);
     const label = course.card.querySelector(".course-check").cloneNode(true);
@@ -223,6 +285,7 @@ function initPlan(courses, saveOrder) {
       button.className = "page-button";
       button.textContent = symbol;
       button.setAttribute("aria-label", `Move ${course.title} ${label}`);
+      button.setAttribute("aria-keyshortcuts", offset < 0 ? "Alt+ArrowUp" : "Alt+ArrowDown");
       button.onclick = () => move(course, offset);
       body.append(button);
     }
@@ -257,6 +320,7 @@ function initPlan(courses, saveOrder) {
     }
   }
   byId("plan-export").onclick = () => exportPlan(plan);
+  initPlanImport(courses, saveOrder);
   window.addEventListener("shortlist", sync);
   sync();
 }
@@ -429,10 +493,13 @@ function initDirectory() {
     return { card, slug, title, topics: topics.split(" "), level, price, provider, text, pace, credential };
   });
 
+  const catalog = new Map(courses.map(course => [course.slug, course]));
+  const grid = byId("course-grid");
   function draw() {
-    const plan = courses.filter(course => saved.has(course.slug));
+    const plan = Array.from(saved, slug => catalog.get(slug)).filter(Boolean);
     const done = plan.filter(course => completed.has(course.slug)).length;
     byId("study-plan").hidden = !onlySaved || !plan.length;
+    byId("restore-plan").hidden = !onlySaved;
     byId("plan-summary").textContent = `${done} of ${plan.length} saved courses complete`;
     byId("plan-progress").max = plan.length || 1;
     byId("plan-progress").value = done;
@@ -451,9 +518,18 @@ function initDirectory() {
     page = Math.min(page, pages);
     const start = (page - 1) * pageSize;
     const visible = new Set(matches.slice(start, start + pageSize));
+    // Preserve reading and tab order, including across filtered pages.
+    const ordered = onlySaved ? plan : courses;
+    const focused = grid.contains(document.activeElement) ? document.activeElement : null;
+    ordered.forEach(({ card }, i) => {
+      if (grid.children[i] !== card) grid.insertBefore(card, grid.children[i]);
+    });
     for (const course of courses) {
       const hidden = !visible.has(course);
       if (course.card.hidden !== hidden) course.card.hidden = hidden;
+    }
+    if (focused && document.activeElement !== focused && !focused.closest("[hidden]")) {
+      focused.focus({ preventScroll: true });
     }
     savedOnly.textContent = `★ Saved (${plan.length})`;
     savedOnly.setAttribute("aria-pressed", String(onlySaved));

@@ -271,6 +271,10 @@ h3 { font-size: 1.08rem; }
   background: var(--panel-muted); border-radius: 16px; padding: 1rem; font-size: .92rem;
 }
 .study-plan > div { flex: 1 1 14rem; }
+#restore-plan { margin: .8rem 0; font-size: .94rem; }
+#restore-plan summary { padding: .7rem 0; cursor: pointer; font-weight: 650; }
+#restore-plan input { display: block; width: 100%; max-width: 28rem; min-width: 0; margin-top: .4rem; }
+#import-status:empty { margin: 0; }
 .study-plan .plan-sequence { flex-basis: 100%; border-top: 1px solid var(--line); padding-top: .8rem; }
 .plan-sequence summary { padding: .7rem 0; font-weight: 650; cursor: pointer; }
 #plan-order { padding-inline-start: 1.5rem; margin: 0; }
