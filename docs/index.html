@@ -46,68 +46,34 @@
     
     <header class="hero">
       <div class="hero-copy">
-        <p class="edition-badge">2026 guide</p>
-        <h1>Find the right <span class="headline-accent-primary">AI course online</span> for your <span class="headline-accent-secondary">goal</span>, <span class="headline-accent-tertiary">level</span>, and budget</h1>
-        <p class="hero-description">Compare the best AI courses online across generative AI, machine learning, deep learning, prompt engineering, and AI engineering. Every pick links to the official provider and explains who the course is best for.</p>
-        <div class="hero-nav">
-          <a class="hero-primary" href="#directory">Browse courses</a>
-          <a class="hero-secondary" href="./methodology.html">How the ranking works</a>
-        </div>
-        <div class="quick-links">
-          <a class="tag" href="./free-ai-courses.html">Start free</a>
-          <a class="tag" href="./paid-ai-courses.html">Need a certificate path</a>
-          <a class="tag" href="./topics/ai-engineering.html">Build production AI</a>
-        </div>
-        <p class="hero-source muted"><strong>Editorial approach:</strong> curated for provider quality, practical depth, beginner-to-advanced coverage, and real usefulness in today’s AI toolchain.</p>
+        <p class="section-kicker">Reviewed May 2026 · 9 platforms</p>
+        <h1>Find your next <span class="headline-accent-primary">AI course</span></h1>
+        <p class="hero-description">Compare 20 courses by skill, time and cost. Save a shortlist as you go.</p>
       </div>
-      <aside class="hero-panel">
-        <div class="hero-panel-card">
-          <p class="section-kicker">Quick fit</p>
-          <h2>Start with the course that matches your actual goal</h2>
-          <ul class="hero-list">
-            <li><strong>Need free:</strong> start with Hugging Face, Google, fast.ai, or DeepLearning.AI short courses.</li>
-            <li><strong>Need structure:</strong> choose Coursera specializations or certificates.</li>
-            <li><strong>Need production depth:</strong> prioritize AI engineering and LLM tracks.</li>
-          </ul>
-        </div>
-      </aside>
+      <nav class="quick-links" aria-label="Course collections">
+        <a class="tag" href="./free-ai-courses.html">14 free or free to start →</a>
+        <a class="tag" href="./paid-ai-courses.html">6 paid →</a>
+        <a class="tag" href="./topics/ai-engineering.html">AI engineering →</a>
+      </nav>
     </header>
     <main id="main-content">
-      <section class="trust-strip" aria-label="Trust signals">
-        <article class="trust-card"><strong>Last reviewed:</strong> May 2026</article>
-        <article class="trust-card"><strong>Source style:</strong> official provider links on every course page</article>
-        <article class="trust-card"><strong>Scope:</strong> 20 curated picks, not a scraped catalog</article>
-      </section>
-      <section class="stats-grid" aria-label="Directory summary">
-        <article class="stat-card"><p class="stat-value">20</p><h3>Curated courses</h3><p class="muted">High-signal picks rather than a giant scraped catalog.</p></article>
-        <article class="stat-card"><p class="stat-value">14</p><h3>Free or free-to-start</h3><p class="muted">Useful if you want to learn before paying for a certificate.</p></article>
-        <article class="stat-card"><p class="stat-value">6</p><h3>Paid paths</h3><p class="muted">Best for structured certificates and guided progression.</p></article>
-        <article class="stat-card"><p class="stat-value">9</p><h3>Platforms covered</h3><p class="muted">Mix of major platforms and open courseware.</p></article>
-      </section>
-
       <section class="panel section-panel" id="directory">
         <div class="section-head">
-          <div>
-            <p class="section-kicker">AI course directory</p>
-            <h2>Filter the best AI courses by price, level, topic, and provider</h2>
-          </div>
+          <h2>Course directory</h2>
+          <button id="saved-only" class="page-button" type="button" aria-pressed="false" hidden>Saved (0)</button>
         </div>
-        <p id="directory-count" class="muted">Showing all 20 curated courses.</p>
-        <div id="directory-controls" class="controls controls-wide">
-          <input id="search" type="search" placeholder="Search courses, providers, or skills…" aria-label="Search AI courses" />
+        <div id="directory-controls" class="controls controls-wide" hidden>
+          <input id="search" type="search" placeholder="Search courses or skills…" aria-label="Search AI courses" />
           <select id="price-filter" aria-label="Filter by price"><option value="">All prices</option><option value="free">Free</option><option value="freemium">Free to start</option><option value="paid">Paid</option></select>
           <select id="level-filter" aria-label="Filter by level"><option value="">All levels</option><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select>
           <select id="topic-filter" aria-label="Filter by topic"><option value="">All topics</option><option value="ai-engineering">AI Engineering</option><option value="ai-fundamentals">AI Fundamentals</option><option value="data-science">Data Science</option><option value="deep-learning">Deep Learning</option><option value="generative-ai">Generative AI</option><option value="llms">Large Language Models</option><option value="machine-learning">Machine Learning</option><option value="prompt-engineering">Prompt Engineering</option></select>
           <select id="provider-filter" aria-label="Filter by provider"><option value="">All providers</option><option value="coursera">Coursera</option><option value="deeplearning-ai">DeepLearning.AI</option><option value="edx">edX</option><option value="fast-ai">fast.ai</option><option value="full-stack-deep-learning">Full Stack Deep Learning</option><option value="google">Google</option><option value="hugging-face">Hugging Face</option><option value="microsoft">Microsoft</option><option value="udacity">Udacity</option></select>
           <button id="clear-filters" class="page-button quiet-button" type="button">Clear</button>
         </div>
-        <div id="directory-pagination" class="pagination-bar" hidden>
-          <button id="page-prev" class="page-button">← Prev</button>
-          <span id="page-status" class="muted">Page 1 of 1</span>
-          <button id="page-next" class="page-button">Next →</button>
-        </div>
+        <p id="directory-count" class="muted" role="status" tabindex="-1">Showing all 20 curated courses.</p>
+        <p id="save-status" role="status"></p>
         <div id="course-grid" class="course-grid">
-    <article class="course-card" data-course-card>
+    <article class="course-card" data-course-card data-slug="machine-learning-specialization" data-price="freemium" data-level="Beginner" data-provider="coursera" data-topics="machine-learning ai-fundamentals" data-keywords="DeepLearning.AI + Stanford Online supervised learning neural networks decision trees model evaluation Python">
       <div class="card-top">
         <div>
           <p class="rank-label">Rank #1</p>
@@ -129,7 +95,7 @@
       </div>
     </article>
     
-    <article class="course-card" data-course-card>
+    <article class="course-card" data-course-card data-slug="deep-learning-specialization" data-price="freemium" data-level="Intermediate" data-provider="coursera" data-topics="deep-learning machine-learning" data-keywords="DeepLearning.AI deep learning CNNs sequence models optimization TensorFlow">
       <div class="card-top">
         <div>
           <p class="rank-label">Rank #2</p>
@@ -151,7 +117,7 @@
       </div>
     </article>
     
-    <article class="course-card" data-course-card>
+    <article class="course-card" data-course-card data-slug="chatgpt-prompt-engineering-for-developers" data-price="free" data-level="Beginner" data-provider="deeplearning-ai" data-topics="prompt-engineering generative-ai ai-engineering" data-keywords="DeepLearning.AI + OpenAI prompt engineering LLM workflows prompt iteration developer tooling">
       <div class="card-top">
         <div>
           <p class="rank-label">Rank #3</p>
@@ -173,7 +139,7 @@
       </div>
     </article>
     
-    <article class="course-card" data-course-card>
+    <article class="course-card" data-course-card data-slug="generative-ai-for-everyone" data-price="freemium" data-level="Beginner" data-provider="coursera" data-topics="generative-ai ai-fundamentals" data-keywords="DeepLearning.AI generative AI concepts AI strategy use cases risk awareness">
       <div class="card-top">
         <div>
           <p class="rank-label">Rank #4</p>
@@ -195,7 +161,7 @@
       </div>
     </article>
     
-    <article class="course-card" data-course-card>
+    <article class="course-card" data-course-card data-slug="hugging-face-llm-course" data-price="free" data-level="Intermediate" data-provider="hugging-face" data-topics="llms generative-ai ai-engineering" data-keywords="Hugging Face LLMs transformers tokenization fine-tuning Hugging Face">
       <div class="card-top">
         <div>
           <p class="rank-label">Rank #5</p>
@@ -217,7 +183,7 @@
       </div>
     </article>
     
-    <article class="course-card" data-course-card>
+    <article class="course-card" data-course-card data-slug="practical-deep-learning-for-coders" data-price="free" data-level="Intermediate" data-provider="fast-ai" data-topics="deep-learning ai-engineering" data-keywords="fast.ai deep learning computer vision tabular models deployment basics">
       <div class="card-top">
         <div>
           <p class="rank-label">Rank #6</p>
@@ -239,7 +205,7 @@
       </div>
     </article>
     
-    <article class="course-card" data-course-card>
+    <article class="course-card" data-course-card data-slug="cs50-introduction-to-ai-with-python" data-price="freemium" data-level="Intermediate" data-provider="edx" data-topics="ai-fundamentals machine-learning" data-keywords="Harvard University search knowledge representation probability reinforcement learning Python">
       <div class="card-top">
         <div>
           <p class="rank-label">Rank #7</p>
@@ -261,7 +227,7 @@
       </div>
     </article>
     
-    <article class="course-card" data-course-card>
+    <article class="course-card" data-course-card data-slug="machine-learning-crash-course" data-price="free" data-level="Beginner" data-provider="google" data-topics="machine-learning ai-fundamentals" data-keywords="Google ML basics loss functions classification data pipelines">
       <div class="card-top">
         <div>
           <p class="rank-label">Rank #8</p>
@@ -283,7 +249,7 @@
       </div>
     </article>
     
-    <article class="course-card" data-course-card>
+    <article class="course-card" data-course-card data-slug="building-systems-with-the-chatgpt-api" data-price="free" data-level="Intermediate" data-provider="deeplearning-ai" data-topics="ai-engineering prompt-engineering generative-ai" data-keywords="DeepLearning.AI + OpenAI AI systems prompt chaining moderation classification">
       <div class="card-top">
         <div>
           <p class="rank-label">Rank #9</p>
@@ -305,7 +271,7 @@
       </div>
     </article>
     
-    <article class="course-card" data-course-card>
+    <article class="course-card" data-course-card data-slug="google-ai-essentials" data-price="paid" data-level="Beginner" data-provider="coursera" data-topics="generative-ai ai-fundamentals prompt-engineering" data-keywords="Google AI productivity prompting responsible AI workplace workflows">
       <div class="card-top">
         <div>
           <p class="rank-label">Rank #10</p>
@@ -327,7 +293,7 @@
       </div>
     </article>
     
-    <article class="course-card" data-course-card>
+    <article class="course-card" data-course-card data-slug="generative-ai-with-large-language-models" data-price="paid" data-level="Intermediate" data-provider="coursera" data-topics="llms generative-ai ai-engineering" data-keywords="AWS + DeepLearning.AI LLMs fine-tuning evaluation generative AI systems">
       <div class="card-top">
         <div>
           <p class="rank-label">Rank #11</p>
@@ -349,7 +315,7 @@
       </div>
     </article>
     
-    <article class="course-card" data-course-card>
+    <article class="course-card" data-course-card data-slug="ai-engineering-professional-certificate" data-price="paid" data-level="Intermediate" data-provider="coursera" data-topics="ai-engineering deep-learning generative-ai" data-keywords="IBM AI engineering Python deep learning LLMs portfolio projects">
       <div class="card-top">
         <div>
           <p class="rank-label">Rank #12</p>
@@ -371,7 +337,7 @@
       </div>
     </article>
     
-    <article class="course-card" data-course-card>
+    <article class="course-card" data-course-card data-slug="applied-data-science-with-python-specialization" data-price="paid" data-level="Intermediate" data-provider="coursera" data-topics="data-science machine-learning" data-keywords="University of Michigan pandas data visualization applied ML text mining Python">
       <div class="card-top">
         <div>
           <p class="rank-label">Rank #13</p>
@@ -393,7 +359,7 @@
       </div>
     </article>
     
-    <article class="course-card" data-course-card>
+    <article class="course-card" data-course-card data-slug="generative-ai-for-beginners" data-price="free" data-level="Beginner" data-provider="microsoft" data-topics="generative-ai prompt-engineering ai-fundamentals" data-keywords="Microsoft generative AI prompting LLM app basics Python/JS examples">
       <div class="card-top">
         <div>
           <p class="rank-label">Rank #14</p>
@@ -415,7 +381,7 @@
       </div>
     </article>
     
-    <article class="course-card" data-course-card>
+    <article class="course-card" data-course-card data-slug="full-stack-deep-learning-bootcamp" data-price="free" data-level="Advanced" data-provider="full-stack-deep-learning" data-topics="ai-engineering llms deep-learning" data-keywords="Full Stack Deep Learning MLOps evaluation data pipelines deployment LLM systems">
       <div class="card-top">
         <div>
           <p class="rank-label">Rank #15</p>
@@ -437,7 +403,7 @@
       </div>
     </article>
     
-    <article class="course-card" data-course-card>
+    <article class="course-card" data-course-card data-slug="machine-learning-with-python-linear-models-to-deep-learning" data-price="freemium" data-level="Intermediate" data-provider="edx" data-topics="machine-learning deep-learning" data-keywords="MITx linear models optimization deep learning basics theory">
       <div class="card-top">
         <div>
           <p class="rank-label">Rank #16</p>
@@ -459,7 +425,7 @@
       </div>
     </article>
     
-    <article class="course-card" data-course-card>
+    <article class="course-card" data-course-card data-slug="ai-programming-with-python-nanodegree" data-price="paid" data-level="Beginner" data-provider="udacity" data-topics="ai-fundamentals deep-learning" data-keywords="Udacity Python PyTorch basics project work AI workflow fundamentals">
       <div class="card-top">
         <div>
           <p class="rank-label">Rank #17</p>
@@ -481,7 +447,7 @@
       </div>
     </article>
     
-    <article class="course-card" data-course-card>
+    <article class="course-card" data-course-card data-slug="ai-for-everyone" data-price="freemium" data-level="Beginner" data-provider="coursera" data-topics="ai-fundamentals generative-ai" data-keywords="DeepLearning.AI AI literacy team adoption strategy workflow framing">
       <div class="card-top">
         <div>
           <p class="rank-label">Rank #18</p>
@@ -503,7 +469,7 @@
       </div>
     </article>
     
-    <article class="course-card" data-course-card>
+    <article class="course-card" data-course-card data-slug="ai-agentic-design-patterns-with-autogen" data-price="free" data-level="Intermediate" data-provider="deeplearning-ai" data-topics="ai-engineering llms generative-ai" data-keywords="DeepLearning.AI AI agents orchestration tool use agent patterns">
       <div class="card-top">
         <div>
           <p class="rank-label">Rank #19</p>
@@ -525,7 +491,7 @@
       </div>
     </article>
     
-    <article class="course-card" data-course-card>
+    <article class="course-card" data-course-card data-slug="natural-language-processing-specialization" data-price="paid" data-level="Intermediate" data-provider="coursera" data-topics="llms deep-learning machine-learning" data-keywords="DeepLearning.AI NLP sequence models attention text processing">
       <div class="card-top">
         <div>
           <p class="rank-label">Rank #20</p>
@@ -546,12 +512,17 @@
         <a class="hero-secondary compact-link" href="https://www.coursera.org/specializations/natural-language-processing" target="_blank" rel="noreferrer">Official page</a>
       </div>
     </article>
-    </div><div id="directory-empty" class="empty-state" hidden><strong>No courses match this filter yet. Try clearing the filters.</strong></div>
+    </div><div id="directory-empty" class="empty-state" hidden><strong>No courses match. Try a different search or clear the filters.</strong></div>
+        <div id="directory-pagination" class="pagination-bar" hidden>
+          <button id="page-prev" class="page-button">← Prev</button>
+          <span id="page-status" class="muted">Page 1 of 1</span>
+          <button id="page-next" class="page-button">Next →</button>
+        </div>
       </section>
 
       <div class="two-col-grid">
         <section class="panel section-panel">
-          <div class="section-head compact-head"><div><p class="section-kicker">Popular topics</p><h2>High-intent AI course categories</h2></div></div>
+          <div class="section-head compact-head"><h2>Browse by topic</h2></div>
           <div class="feature-grid"><article class="feature-card">
               <p class="section-kicker">10 courses</p>
               <h3><a href="./topics/generative-ai.html">Generative AI</a></h3>
@@ -587,7 +558,7 @@
             </article></div>
         </section>
         <section class="panel section-panel">
-          <div class="section-head compact-head"><div><p class="section-kicker">Platforms and schools</p><h2>Where the strongest AI courses are hosted</h2></div></div>
+          <div class="section-head compact-head"><h2>Platforms and schools</h2></div>
           <div class="feature-grid"><article class="feature-card">
               <p class="section-kicker">9 picks</p>
               <h3><a href="./providers/coursera.html">Coursera</a></h3>

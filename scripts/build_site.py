@@ -233,14 +233,25 @@ def provider_map(data: dict) -> dict:
     return {provider["slug"]: provider for provider in data["providers"]}
 
 
-def course_card(course: dict, depth: int) -> str:
+def course_card(course: dict, depth: int, *, searchable: bool = False) -> str:
     course_href = page_link(f"courses/{course['slug']}.html", depth)
+    attributes = ""
+    if searchable:
+        fields = {
+            "slug": course["slug"],
+            "price": course["price_model"],
+            "level": course["level"],
+            "provider": course["platform_slug"],
+            "topics": " ".join(course["topics"]),
+            "keywords": " ".join([course["partner_name"], *course["skills"]]),
+        }
+        attributes = "".join(f' data-{key}="{escape(value)}"' for key, value in fields.items())
     topic_tags = "".join(
         f'<a class="tag" href="{page_link(f"topics/{slug}.html", depth)}">{escape(TOPICS[slug]["name"])}</a>'
         for slug in course["topics"][:3]
     )
     return f"""
-    <article class=\"course-card\" data-course-card>
+    <article class=\"course-card\" data-course-card{attributes}>
       <div class=\"card-top\">
         <div>
           <p class=\"rank-label\">Rank #{course['rank']}</p>
@@ -262,10 +273,6 @@ def course_card(course: dict, depth: int) -> str:
       </div>
     </article>
     """
-
-
-def stat_card(label: str, value: str, detail: str) -> str:
-    return f"<article class=\"stat-card\"><p class=\"stat-value\">{escape(value)}</p><h3>{escape(label)}</h3><p class=\"muted\">{escape(detail)}</p></article>"
 
 
 def course_list(cards: list[str], empty_message: str = "") -> str:
@@ -309,7 +316,7 @@ def build_home(data: dict) -> tuple[str, str]:
     provider_count = len({course["platform_slug"] for course in courses})
     topic_counts = group_by_topic(courses)
     provider_counts = group_by_provider(courses)
-    cards = [course_card(course, 0) for course in courses]
+    cards = [course_card(course, 0, searchable=True) for course in courses]
     topic_select = topic_options()
     provider_select = provider_options()
     featured = courses[:6]
@@ -318,76 +325,47 @@ def build_home(data: dict) -> tuple[str, str]:
     content = f"""
     <header class=\"hero\">
       <div class=\"hero-copy\">
-        <p class=\"edition-badge\">{SITE['year']} guide</p>
-        <h1>Find the right <span class=\"headline-accent-primary\">AI course online</span> for your <span class=\"headline-accent-secondary\">goal</span>, <span class=\"headline-accent-tertiary\">level</span>, and budget</h1>
-        <p class=\"hero-description\">Compare the best AI courses online across generative AI, machine learning, deep learning, prompt engineering, and AI engineering. Every pick links to the official provider and explains who the course is best for.</p>
-        <div class=\"hero-nav\">
-          <a class=\"hero-primary\" href=\"#directory\">Browse courses</a>
-          <a class=\"hero-secondary\" href=\"./methodology.html\">How the ranking works</a>
-        </div>
-        <div class=\"quick-links\">
-          <a class=\"tag\" href=\"./free-ai-courses.html\">Start free</a>
-          <a class=\"tag\" href=\"./paid-ai-courses.html\">Need a certificate path</a>
-          <a class=\"tag\" href=\"./topics/ai-engineering.html\">Build production AI</a>
-        </div>
-        <p class=\"hero-source muted\"><strong>Editorial approach:</strong> curated for provider quality, practical depth, beginner-to-advanced coverage, and real usefulness in today’s AI toolchain.</p>
+        <p class="section-kicker">Reviewed May {SITE['year']} · {provider_count} platforms</p>
+        <h1>Find your next <span class="headline-accent-primary">AI course</span></h1>
+        <p class="hero-description">Compare {len(courses)} courses by skill, time and cost. Save a shortlist as you go.</p>
       </div>
-      <aside class=\"hero-panel\">
-        <div class=\"hero-panel-card\">
-          <p class=\"section-kicker\">Quick fit</p>
-          <h2>Start with the course that matches your actual goal</h2>
-          <ul class=\"hero-list\">
-            <li><strong>Need free:</strong> start with Hugging Face, Google, fast.ai, or DeepLearning.AI short courses.</li>
-            <li><strong>Need structure:</strong> choose Coursera specializations or certificates.</li>
-            <li><strong>Need production depth:</strong> prioritize AI engineering and LLM tracks.</li>
-          </ul>
-        </div>
-      </aside>
+      <nav class="quick-links" aria-label="Course collections">
+        <a class="tag" href="./free-ai-courses.html">{free_count} free or free to start →</a>
+        <a class="tag" href="./paid-ai-courses.html">{paid_count} paid →</a>
+        <a class="tag" href="./topics/ai-engineering.html">AI engineering →</a>
+      </nav>
     </header>
     <main id=\"main-content\">
-      <section class=\"trust-strip\" aria-label=\"Trust signals\">
-        <article class=\"trust-card\"><strong>Last reviewed:</strong> May {SITE['year']}</article>
-        <article class=\"trust-card\"><strong>Source style:</strong> official provider links on every course page</article>
-        <article class=\"trust-card\"><strong>Scope:</strong> {len(courses)} curated picks, not a scraped catalog</article>
-      </section>
-      <section class=\"stats-grid\" aria-label=\"Directory summary\">
-        {stat_card('Curated courses', str(len(courses)), 'High-signal picks rather than a giant scraped catalog.')}
-        {stat_card('Free or free-to-start', str(free_count), 'Useful if you want to learn before paying for a certificate.')}
-        {stat_card('Paid paths', str(paid_count), 'Best for structured certificates and guided progression.')}
-        {stat_card('Platforms covered', str(provider_count), 'Mix of major platforms and open courseware.')}
-      </section>
-
       <section class=\"panel section-panel\" id=\"directory\">
         <div class=\"section-head\">
-          <div>
-            <p class=\"section-kicker\">AI course directory</p>
-            <h2>Filter the best AI courses by price, level, topic, and provider</h2>
-          </div>
+          <h2>Course directory</h2>
+          <button id="saved-only" class="page-button" type="button" aria-pressed="false" hidden>Saved (0)</button>
         </div>
-        <p id=\"directory-count\" class=\"muted\">Showing all {len(courses)} curated courses.</p>
-        <div id=\"directory-controls\" class=\"controls controls-wide\">
-          <input id=\"search\" type=\"search\" placeholder=\"Search courses, providers, or skills…\" aria-label=\"Search AI courses\" />
+        <div id=\"directory-controls\" class=\"controls controls-wide\" hidden>
+          <input id=\"search\" type=\"search\" placeholder=\"Search courses or skills…\" aria-label=\"Search AI courses\" />
           <select id=\"price-filter\" aria-label=\"Filter by price\"><option value=\"\">All prices</option><option value=\"free\">Free</option><option value=\"freemium\">Free to start</option><option value=\"paid\">Paid</option></select>
           <select id=\"level-filter\" aria-label=\"Filter by level\"><option value=\"\">All levels</option><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select>
           <select id=\"topic-filter\" aria-label=\"Filter by topic\"><option value=\"\">All topics</option>{topic_select}</select>
           <select id=\"provider-filter\" aria-label=\"Filter by provider\"><option value=\"\">All providers</option>{provider_select}</select>
           <button id=\"clear-filters\" class=\"page-button quiet-button\" type=\"button\">Clear</button>
         </div>
+        <p id="directory-count" class="muted" role="status" tabindex="-1">Showing all {len(courses)} curated courses.</p>
+        <p id="save-status" role="status"></p>
+        {course_list(cards, 'No courses match. Try a different search or clear the filters.')}
         <div id=\"directory-pagination\" class=\"pagination-bar\" hidden>
           <button id=\"page-prev\" class=\"page-button\">← Prev</button>
           <span id=\"page-status\" class=\"muted\">Page 1 of 1</span>
           <button id=\"page-next\" class=\"page-button\">Next →</button>
         </div>
-        {course_list(cards, 'No courses match this filter yet. Try clearing the filters.')}
       </section>
 
       <div class=\"two-col-grid\">
         <section class=\"panel section-panel\">
-          <div class=\"section-head compact-head\"><div><p class=\"section-kicker\">Popular topics</p><h2>High-intent AI course categories</h2></div></div>
+          <div class="section-head compact-head"><h2>Browse by topic</h2></div>
           <div class=\"feature-grid\">{topic_section_cards(topic_counts)}</div>
         </section>
         <section class=\"panel section-panel\">
-          <div class=\"section-head compact-head\"><div><p class=\"section-kicker\">Platforms and schools</p><h2>Where the strongest AI courses are hosted</h2></div></div>
+          <div class="section-head compact-head"><h2>Platforms and schools</h2></div>
           <div class=\"feature-grid\">{provider_section_cards(provider_counts)}</div>
         </section>
       </div>

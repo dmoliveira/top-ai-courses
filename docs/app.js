@@ -1,171 +1,160 @@
 const THEME_KEY = "top-ai-courses-theme";
-
-function syncTopbarOffset() {
-  const topbar = document.querySelector(".topbar-shell");
-  const height = topbar ? Math.ceil(topbar.getBoundingClientRect().height) : 84;
-  document.documentElement.style.setProperty("--topbar-offset", `${height}px`);
-}
-
-function applyTheme(theme) {
-  const root = document.documentElement;
-  const resolved = theme === "auto"
-    ? (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark")
-    : theme;
-  root.dataset.theme = resolved;
-  document.querySelectorAll(".theme-button").forEach((button) => {
-    const active = button.dataset.themeOption === theme;
-    button.classList.toggle("is-active", active);
-    button.setAttribute("aria-pressed", active ? "true" : "false");
-  });
-}
+const SAVED_KEY = "top-ai-courses-saved";
 
 function initTheme() {
-  let stored = "auto";
+  const system = window.matchMedia("(prefers-color-scheme: dark)");
+  const buttons = document.querySelectorAll(".theme-button");
+  let theme = "auto";
   try {
-    stored = localStorage.getItem(THEME_KEY) || "auto";
-  } catch {
-    stored = "auto";
-  }
-  applyTheme(stored);
-  document.querySelectorAll(".theme-button").forEach((button) => {
-    button.addEventListener("click", () => {
-      const theme = button.dataset.themeOption || "auto";
-      try {
-        localStorage.setItem(THEME_KEY, theme);
-      } catch {
-        // ignore storage issues
-      }
-      applyTheme(theme);
-    });
-  });
-}
+    const saved = localStorage.getItem(THEME_KEY);
+    if (["light", "dark"].includes(saved)) theme = saved;
+  } catch { /* Use the system preference. */ }
 
-async function loadCourses() {
-  const response = await fetch("./data/courses.json");
-  if (!response.ok) throw new Error(`Failed to load courses: ${response.status}`);
-  return response.json();
-}
-
-function renderCard(course, topicMap) {
-  const topicTags = (course.topics || []).slice(0, 3).map((slug) => {
-    const topic = topicMap.get(slug);
-    return `<a class="tag" href="./topics/${slug}.html">${topic?.name || slug}</a>`;
-  }).join("");
-  const priceLabel = course.price_model === "free" ? "Free" : course.price_model === "freemium" ? "Free to start" : "Paid";
-  return `
-    <article class="course-card" data-course-card>
-      <div class="card-top">
-        <div>
-          <p class="rank-label">Rank #${course.rank}</p>
-          <h3><a href="./courses/${course.slug}.html">${course.name}</a></h3>
-        </div>
-        <span class="pill pill-${course.price_model}">${priceLabel}</span>
-      </div>
-      <p class="card-summary">${course.summary}</p>
-      <div class="meta-cluster">
-        <span>${course.platform_name}</span>
-        <span>${course.level}</span>
-        <span>${course.duration}</span>
-      </div>
-      <div class="tag-row">${topicTags}</div>
-      <p class="muted small-copy"><strong>Best for:</strong> ${course.best_for}</p>
-      <div class="card-actions">
-        <a class="text-link" href="./courses/${course.slug}.html">View details</a>
-        <a class="hero-secondary compact-link" href="${course.course_url}" target="_blank" rel="noreferrer">Official page</a>
-      </div>
-    </article>
-  `;
-}
-
-function initDirectory(data) {
-  const grid = document.getElementById("course-grid");
-  const count = document.getElementById("directory-count");
-  const empty = document.getElementById("directory-empty");
-  const pagination = document.getElementById("directory-pagination");
-  const pagePrev = document.getElementById("page-prev");
-  const pageNext = document.getElementById("page-next");
-  const pageStatus = document.getElementById("page-status");
-  const search = document.getElementById("search");
-  const price = document.getElementById("price-filter");
-  const level = document.getElementById("level-filter");
-  const topic = document.getElementById("topic-filter");
-  const provider = document.getElementById("provider-filter");
-  const clear = document.getElementById("clear-filters");
-
-  if (!grid || !count || !search || !price || !level || !topic || !provider || !clear) return;
-
-  const topicMap = new Map((data.topics || []).map((item) => [item.slug, item]));
-  const courses = [...(data.courses || [])].sort((a, b) => a.rank - b.rank);
-  const pageSize = 12;
-  let page = 1;
-
-  function filtered() {
-    const query = search.value.trim().toLowerCase();
-    return courses.filter((course) => {
-      const haystack = [
-        course.name,
-        course.platform_name,
-        course.partner_name,
-        course.summary,
-        course.best_for,
-        ...(course.skills || []),
-        ...(course.topics || []),
-      ].join(" ").toLowerCase();
-      return (!query || haystack.includes(query))
-        && (!price.value || course.price_model === price.value)
-        && (!level.value || course.level === level.value)
-        && (!topic.value || (course.topics || []).includes(topic.value))
-        && (!provider.value || course.platform_slug === provider.value);
-    });
-  }
-
-  function draw() {
-    const rows = filtered();
-    const totalPages = Math.max(1, Math.ceil(rows.length / pageSize));
-    page = Math.min(page, totalPages);
-    const start = (page - 1) * pageSize;
-    const slice = rows.slice(start, start + pageSize);
-    grid.innerHTML = slice.map((course) => renderCard(course, topicMap)).join("");
-    count.textContent = rows.length
-      ? `Showing ${start + 1}-${Math.min(start + pageSize, rows.length)} of ${rows.length} curated courses.`
-      : "Showing 0 curated courses.";
-    if (empty) empty.hidden = rows.length !== 0;
-    if (pagination && pagePrev && pageNext && pageStatus) {
-      pagination.hidden = rows.length <= pageSize;
-      pagePrev.disabled = page === 1;
-      pageNext.disabled = page === totalPages;
-      pageStatus.textContent = `Page ${page} of ${totalPages}`;
+  function apply() {
+    document.documentElement.dataset.theme = theme === "auto" ? (system.matches ? "dark" : "light") : theme;
+    for (const button of buttons) {
+      const active = button.dataset.themeOption === theme;
+      button.classList.toggle("is-active", active);
+      button.setAttribute("aria-pressed", String(active));
     }
   }
 
-  function resetAndDraw() {
+  for (const button of buttons) {
+    button.addEventListener("click", () => {
+      theme = button.dataset.themeOption;
+      apply();
+      try { localStorage.setItem(THEME_KEY, theme); } catch { /* Page only. */ }
+    });
+  }
+  system.addEventListener("change", apply);
+  apply();
+}
+
+function initDirectory() {
+  const byId = id => document.getElementById(id);
+  const count = byId("directory-count");
+  const empty = byId("directory-empty");
+  const savedOnly = byId("saved-only");
+  const previous = byId("page-prev");
+  const next = byId("page-next");
+  const filters = {
+    q: byId("search"), price: byId("price-filter"), level: byId("level-filter"),
+    topic: byId("topic-filter"), provider: byId("provider-filter"),
+  };
+  const params = new URLSearchParams(location.search);
+  const pageSize = 12;
+  let page = Math.max(1, parseInt(params.get("page"), 10) || 1);
+  let onlySaved = params.get("saved") === "1";
+  let saved = new Set();
+  try {
+    const ids = JSON.parse(localStorage.getItem(SAVED_KEY) || "[]");
+    if (Array.isArray(ids)) saved = new Set(ids);
+  } catch { /* A shortlist still works without persistence. */ }
+
+  const courses = Array.from(document.querySelectorAll("#course-grid [data-course-card]"), card => {
+    const { slug, topics, keywords, level, price, provider } = card.dataset;
+    const text = `${card.textContent} ${topics} ${keywords}`.toLowerCase().replaceAll("-", " ");
+    const title = card.querySelector("h3").textContent;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "page-button save-course";
+    function updateButton() {
+      const active = saved.has(slug);
+      button.textContent = active ? "★ Saved" : "☆ Save";
+      button.setAttribute("aria-label", `Save ${title}`);
+      button.setAttribute("aria-pressed", String(active));
+    }
+    button.addEventListener("click", () => {
+      if (saved.has(slug)) saved.delete(slug);
+      else saved.add(slug);
+      try {
+        localStorage.setItem(SAVED_KEY, JSON.stringify([...saved]));
+      } catch {
+        byId("save-status").textContent = "Storage is unavailable. Your shortlist lasts until you leave this page.";
+      }
+      updateButton();
+      draw();
+      if (card.hidden) savedOnly.focus();
+    });
+    updateButton();
+    card.querySelector(".card-actions").append(button);
+    return { card, slug, topics: topics.split(" "), level, price, provider, text };
+  });
+
+  function draw() {
+    const words = filters.q.value.toLowerCase().split(/[\s-]+/).filter(Boolean);
+    const matches = courses.filter(course =>
+      (!onlySaved || saved.has(course.slug))
+      && (!filters.price.value || filters.price.value === course.price)
+      && (!filters.level.value || filters.level.value === course.level)
+      && (!filters.provider.value || filters.provider.value === course.provider)
+      && (!filters.topic.value || course.topics.includes(filters.topic.value))
+      && words.every(word => course.text.includes(word))
+    );
+    const pages = Math.max(1, Math.ceil(matches.length / pageSize));
+    page = Math.min(page, pages);
+    const start = (page - 1) * pageSize;
+    const visible = new Set(matches.slice(start, start + pageSize));
+    for (const course of courses) course.card.hidden = !visible.has(course);
+    const savedCount = courses.filter(course => saved.has(course.slug)).length;
+    savedOnly.textContent = `★ Saved (${savedCount})`;
+    savedOnly.setAttribute("aria-pressed", String(onlySaved));
+    count.textContent = matches.length
+      ? `Showing ${start + 1}–${start + visible.size} of ${matches.length} ${matches.length === 1 ? "course" : "courses"}`
+      : "No matching courses";
+    empty.hidden = matches.length > 0;
+    empty.textContent = onlySaved && !savedCount
+      ? "Your shortlist is empty. Turn off Saved and select ☆ Save on a course."
+      : "Try a different search or clear the filters.";
+    byId("directory-pagination").hidden = pages === 1;
+    previous.disabled = page === 1;
+    next.disabled = page === pages;
+    byId("page-status").textContent = `Page ${page} of ${pages}`;
+
+    const url = new URL(location.href);
+    const state = { saved: onlySaved ? "1" : "", page: page > 1 ? String(page) : "" };
+    for (const [key, control] of Object.entries(filters)) state[key] = control.value.trim();
+    for (const [key, value] of Object.entries(state)) {
+      if (value) url.searchParams.set(key, value);
+      else url.searchParams.delete(key);
+    }
+    if (url.href !== location.href) history.replaceState(history.state, "", url);
+  }
+
+  function resetPage() {
     page = 1;
     draw();
   }
-
-  [search, price, level, topic, provider].forEach((control) => control.addEventListener(control.tagName === "INPUT" ? "input" : "change", resetAndDraw));
-  clear.addEventListener("click", () => {
-    search.value = "";
-    price.value = "";
-    level.value = "";
-    topic.value = "";
-    provider.value = "";
-    resetAndDraw();
+  for (const [key, control] of Object.entries(filters)) {
+    control.value = params.get(key) || "";
+    if (control.selectedIndex === -1) control.value = "";
+    control.addEventListener(key === "q" ? "input" : "change", resetPage);
+  }
+  savedOnly.addEventListener("click", () => {
+    onlySaved = !onlySaved;
+    resetPage();
   });
-  pagePrev?.addEventListener("click", () => { if (page > 1) { page -= 1; draw(); } });
-  pageNext?.addEventListener("click", () => { page += 1; draw(); });
+  byId("clear-filters").addEventListener("click", () => {
+    for (const control of Object.values(filters)) control.value = "";
+    onlySaved = false;
+    resetPage();
+    filters.q.focus();
+  });
+  for (const button of [previous, next]) {
+    button.addEventListener("click", () => {
+      page += button === previous ? -1 : 1;
+      draw();
+      count.focus({ preventScroll: true });
+      count.scrollIntoView({ block: "start" });
+    });
+  }
+  byId("directory-controls").hidden = savedOnly.hidden = false;
   draw();
 }
 
-window.addEventListener("resize", syncTopbarOffset);
-window.addEventListener("load", syncTopbarOffset);
-
 initTheme();
-syncTopbarOffset();
-
-if (document.getElementById("directory-controls")) {
-  loadCourses().then(initDirectory).catch(() => {
-    const count = document.getElementById("directory-count");
-    if (count) count.textContent = "Showing the static directory preview. Live filtering is temporarily unavailable.";
-  });
-}
+const topbar = document.querySelector(".topbar-shell");
+new ResizeObserver(() => {
+  document.documentElement.style.setProperty("--topbar-offset", `${topbar.offsetHeight}px`);
+}).observe(topbar);
+if (document.getElementById("directory-controls")) initDirectory();
