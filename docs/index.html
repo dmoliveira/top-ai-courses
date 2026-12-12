@@ -68,12 +68,13 @@
           <select id="level-filter" aria-label="Filter by level"><option value="">All levels</option><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select>
           <select id="topic-filter" aria-label="Filter by topic"><option value="">All topics</option><option value="ai-engineering">AI Engineering</option><option value="ai-fundamentals">AI Fundamentals</option><option value="data-science">Data Science</option><option value="deep-learning">Deep Learning</option><option value="generative-ai">Generative AI</option><option value="llms">Large Language Models</option><option value="machine-learning">Machine Learning</option><option value="prompt-engineering">Prompt Engineering</option></select>
           <select id="provider-filter" aria-label="Filter by provider"><option value="">All providers</option><option value="coursera">Coursera</option><option value="deeplearning-ai">DeepLearning.AI</option><option value="edx">edX</option><option value="fast-ai">fast.ai</option><option value="full-stack-deep-learning">Full Stack Deep Learning</option><option value="google">Google</option><option value="hugging-face">Hugging Face</option><option value="microsoft">Microsoft</option><option value="udacity">Udacity</option></select>
+          <select id="pace-filter" aria-label="Filter by commitment"><option value="">All schedules</option><option value="self">Self-paced</option><option value="weekly">Weekly hours</option></select>
+          <select id="credential-filter" aria-label="Filter by certificate"><option value="">Any certificate</option><option value="Yes">Certificate offered</option><option value="Optional paid certificate">Optional paid certificate</option><option value="No">No certificate</option></select>
           <button id="clear-filters" class="page-button quiet-button" type="button">Clear</button>
         </div>
         <p id="directory-count" class="muted" role="status" tabindex="-1">Showing all 20 curated courses.</p>
-        <p id="save-status" role="status"></p>
         <div id="course-grid" class="course-grid">
-    <article class="course-card" data-course-card data-slug="machine-learning-specialization" data-price="freemium" data-level="Beginner" data-provider="coursera" data-topics="machine-learning ai-fundamentals" data-keywords="DeepLearning.AI + Stanford Online supervised learning neural networks decision trees model evaluation Python">
+    <article class="course-card" data-course-card data-slug="machine-learning-specialization" data-price="freemium" data-level="Beginner" data-provider="coursera" data-topics="machine-learning ai-fundamentals" data-keywords="DeepLearning.AI + Stanford Online supervised learning neural networks decision trees model evaluation Python" data-pace="10 hours/week" data-credential="Yes" data-cost="Subscription with free trial; audit availability varies by module." data-requirements="Basic Python and comfort with high-school algebra." data-skills="supervised learning, neural networks, decision trees, model evaluation, Python">
       <div class="card-top">
         <div>
           <p class="rank-label">Rank #1</p>
@@ -95,7 +96,7 @@
       </div>
     </article>
     
-    <article class="course-card" data-course-card data-slug="deep-learning-specialization" data-price="freemium" data-level="Intermediate" data-provider="coursera" data-topics="deep-learning machine-learning" data-keywords="DeepLearning.AI deep learning CNNs sequence models optimization TensorFlow">
+    <article class="course-card" data-course-card data-slug="deep-learning-specialization" data-price="freemium" data-level="Intermediate" data-provider="coursera" data-topics="deep-learning machine-learning" data-keywords="DeepLearning.AI deep learning CNNs sequence models optimization TensorFlow" data-pace="8 hours/week" data-credential="Yes" data-cost="Subscription with free trial; paid certificate path." data-requirements="Python, basic machine learning familiarity, and comfort with vectors/matrices." data-skills="deep learning, CNNs, sequence models, optimization, TensorFlow">
       <div class="card-top">
         <div>
           <p class="rank-label">Rank #2</p>
@@ -117,7 +118,7 @@
       </div>
     </article>
     
-    <article class="course-card" data-course-card data-slug="chatgpt-prompt-engineering-for-developers" data-price="free" data-level="Beginner" data-provider="deeplearning-ai" data-topics="prompt-engineering generative-ai ai-engineering" data-keywords="DeepLearning.AI + OpenAI prompt engineering LLM workflows prompt iteration developer tooling">
+    <article class="course-card" data-course-card data-slug="chatgpt-prompt-engineering-for-developers" data-price="free" data-level="Beginner" data-provider="deeplearning-ai" data-topics="prompt-engineering generative-ai ai-engineering" data-keywords="DeepLearning.AI + OpenAI prompt engineering LLM workflows prompt iteration developer tooling" data-pace="Self-paced" data-credential="No" data-cost="Free short course." data-requirements="None beyond basic technical curiosity." data-skills="prompt engineering, LLM workflows, prompt iteration, developer tooling">
       <div class="card-top">
         <div>
           <p class="rank-label">Rank #3</p>
@@ -139,7 +140,7 @@
       </div>
     </article>
     
-    <article class="course-card" data-course-card data-slug="generative-ai-for-everyone" data-price="freemium" data-level="Beginner" data-provider="coursera" data-topics="generative-ai ai-fundamentals" data-keywords="DeepLearning.AI generative AI concepts AI strategy use cases risk awareness">
+    <article class="course-card" data-course-card data-slug="generative-ai-for-everyone" data-price="freemium" data-level="Beginner" data-provider="coursera" data-topics="generative-ai ai-fundamentals" data-keywords="DeepLearning.AI generative AI concepts AI strategy use cases risk awareness" data-pace="Self-paced" data-credential="Yes" data-cost="Subscription with free trial or audit-style access depending on region." data-requirements="None." data-skills="generative AI concepts, AI strategy, use cases, risk awareness">
       <div class="card-top">
         <div>
           <p class="rank-label">Rank #4</p>
@@ -161,7 +162,7 @@
       </div>
     </article>
     
-    <article class="course-card" data-course-card data-slug="hugging-face-llm-course" data-price="free" data-level="Intermediate" data-provider="hugging-face" data-topics="llms generative-ai ai-engineering" data-keywords="Hugging Face LLMs transformers tokenization fine-tuning Hugging Face">
+    <article class="course-card" data-course-card data-slug="hugging-face-llm-course" data-price="free" data-level="Intermediate" data-provider="hugging-face" data-topics="llms generative-ai ai-engineering" data-keywords="Hugging Face LLMs transformers tokenization fine-tuning Hugging Face" data-pace="Self-paced" data-credential="No" data-cost="Free course." data-requirements="Python familiarity and basic ML knowledge help." data-skills="LLMs, transformers, tokenization, fine-tuning, Hugging Face">
       <div class="card-top">
         <div>
           <p class="rank-label">Rank #5</p>
@@ -183,7 +184,7 @@
       </div>
     </article>
     
-    <article class="course-card" data-course-card data-slug="practical-deep-learning-for-coders" data-price="free" data-level="Intermediate" data-provider="fast-ai" data-topics="deep-learning ai-engineering" data-keywords="fast.ai deep learning computer vision tabular models deployment basics">
+    <article class="course-card" data-course-card data-slug="practical-deep-learning-for-coders" data-price="free" data-level="Intermediate" data-provider="fast-ai" data-topics="deep-learning ai-engineering" data-keywords="fast.ai deep learning computer vision tabular models deployment basics" data-pace="Self-paced" data-credential="No" data-cost="Free course." data-requirements="Python basics and willingness to tinker." data-skills="deep learning, computer vision, tabular models, deployment basics">
       <div class="card-top">
         <div>
           <p class="rank-label">Rank #6</p>
@@ -205,7 +206,7 @@
       </div>
     </article>
     
-    <article class="course-card" data-course-card data-slug="cs50-introduction-to-ai-with-python" data-price="freemium" data-level="Intermediate" data-provider="edx" data-topics="ai-fundamentals machine-learning" data-keywords="Harvard University search knowledge representation probability reinforcement learning Python">
+    <article class="course-card" data-course-card data-slug="cs50-introduction-to-ai-with-python" data-price="freemium" data-level="Intermediate" data-provider="edx" data-topics="ai-fundamentals machine-learning" data-keywords="Harvard University search knowledge representation probability reinforcement learning Python" data-pace="10-30 hours/week" data-credential="Optional paid certificate" data-cost="Free to audit; paid certificate optional." data-requirements="Comfort with Python programming." data-skills="search, knowledge representation, probability, reinforcement learning, Python">
       <div class="card-top">
         <div>
           <p class="rank-label">Rank #7</p>
@@ -227,7 +228,7 @@
       </div>
     </article>
     
-    <article class="course-card" data-course-card data-slug="machine-learning-crash-course" data-price="free" data-level="Beginner" data-provider="google" data-topics="machine-learning ai-fundamentals" data-keywords="Google ML basics loss functions classification data pipelines">
+    <article class="course-card" data-course-card data-slug="machine-learning-crash-course" data-price="free" data-level="Beginner" data-provider="google" data-topics="machine-learning ai-fundamentals" data-keywords="Google ML basics loss functions classification data pipelines" data-pace="Self-paced" data-credential="No" data-cost="Free course." data-requirements="Basic algebra; some Python helps." data-skills="ML basics, loss functions, classification, data pipelines">
       <div class="card-top">
         <div>
           <p class="rank-label">Rank #8</p>
@@ -249,7 +250,7 @@
       </div>
     </article>
     
-    <article class="course-card" data-course-card data-slug="building-systems-with-the-chatgpt-api" data-price="free" data-level="Intermediate" data-provider="deeplearning-ai" data-topics="ai-engineering prompt-engineering generative-ai" data-keywords="DeepLearning.AI + OpenAI AI systems prompt chaining moderation classification">
+    <article class="course-card" data-course-card data-slug="building-systems-with-the-chatgpt-api" data-price="free" data-level="Intermediate" data-provider="deeplearning-ai" data-topics="ai-engineering prompt-engineering generative-ai" data-keywords="DeepLearning.AI + OpenAI AI systems prompt chaining moderation classification" data-pace="Self-paced" data-credential="No" data-cost="Free short course." data-requirements="Basic API familiarity helps." data-skills="AI systems, prompt chaining, moderation, classification">
       <div class="card-top">
         <div>
           <p class="rank-label">Rank #9</p>
@@ -271,7 +272,7 @@
       </div>
     </article>
     
-    <article class="course-card" data-course-card data-slug="google-ai-essentials" data-price="paid" data-level="Beginner" data-provider="coursera" data-topics="generative-ai ai-fundamentals prompt-engineering" data-keywords="Google AI productivity prompting responsible AI workplace workflows">
+    <article class="course-card" data-course-card data-slug="google-ai-essentials" data-price="paid" data-level="Beginner" data-provider="coursera" data-topics="generative-ai ai-fundamentals prompt-engineering" data-keywords="Google AI productivity prompting responsible AI workplace workflows" data-pace="Self-paced" data-credential="Yes" data-cost="Paid Coursera subscription course." data-requirements="None." data-skills="AI productivity, prompting, responsible AI, workplace workflows">
       <div class="card-top">
         <div>
           <p class="rank-label">Rank #10</p>
@@ -293,7 +294,7 @@
       </div>
     </article>
     
-    <article class="course-card" data-course-card data-slug="generative-ai-with-large-language-models" data-price="paid" data-level="Intermediate" data-provider="coursera" data-topics="llms generative-ai ai-engineering" data-keywords="AWS + DeepLearning.AI LLMs fine-tuning evaluation generative AI systems">
+    <article class="course-card" data-course-card data-slug="generative-ai-with-large-language-models" data-price="paid" data-level="Intermediate" data-provider="coursera" data-topics="llms generative-ai ai-engineering" data-keywords="AWS + DeepLearning.AI LLMs fine-tuning evaluation generative AI systems" data-pace="Self-paced" data-credential="Yes" data-cost="Paid Coursera course with subscription access." data-requirements="Python and basic ML familiarity recommended." data-skills="LLMs, fine-tuning, evaluation, generative AI systems">
       <div class="card-top">
         <div>
           <p class="rank-label">Rank #11</p>
@@ -315,7 +316,7 @@
       </div>
     </article>
     
-    <article class="course-card" data-course-card data-slug="ai-engineering-professional-certificate" data-price="paid" data-level="Intermediate" data-provider="coursera" data-topics="ai-engineering deep-learning generative-ai" data-keywords="IBM AI engineering Python deep learning LLMs portfolio projects">
+    <article class="course-card" data-course-card data-slug="ai-engineering-professional-certificate" data-price="paid" data-level="Intermediate" data-provider="coursera" data-topics="ai-engineering deep-learning generative-ai" data-keywords="IBM AI engineering Python deep learning LLMs portfolio projects" data-pace="9 hours/week" data-credential="Yes" data-cost="Paid multi-course professional certificate." data-requirements="Python basics recommended." data-skills="AI engineering, Python, deep learning, LLMs, portfolio projects">
       <div class="card-top">
         <div>
           <p class="rank-label">Rank #12</p>
@@ -337,7 +338,7 @@
       </div>
     </article>
     
-    <article class="course-card" data-course-card data-slug="applied-data-science-with-python-specialization" data-price="paid" data-level="Intermediate" data-provider="coursera" data-topics="data-science machine-learning" data-keywords="University of Michigan pandas data visualization applied ML text mining Python">
+    <article class="course-card" data-course-card data-slug="applied-data-science-with-python-specialization" data-price="paid" data-level="Intermediate" data-provider="coursera" data-topics="data-science machine-learning" data-keywords="University of Michigan pandas data visualization applied ML text mining Python" data-pace="5 hours/week" data-credential="Yes" data-cost="Paid specialization with subscription access." data-requirements="Basic Python helpful." data-skills="pandas, data visualization, applied ML, text mining, Python">
       <div class="card-top">
         <div>
           <p class="rank-label">Rank #13</p>
@@ -359,7 +360,7 @@
       </div>
     </article>
     
-    <article class="course-card" data-course-card data-slug="generative-ai-for-beginners" data-price="free" data-level="Beginner" data-provider="microsoft" data-topics="generative-ai prompt-engineering ai-fundamentals" data-keywords="Microsoft generative AI prompting LLM app basics Python/JS examples">
+    <article class="course-card" data-course-card data-slug="generative-ai-for-beginners" data-price="free" data-level="Beginner" data-provider="microsoft" data-topics="generative-ai prompt-engineering ai-fundamentals" data-keywords="Microsoft generative AI prompting LLM app basics Python/JS examples" data-pace="Self-paced" data-credential="No" data-cost="Free open courseware." data-requirements="Helpful to know basic programming concepts." data-skills="generative AI, prompting, LLM app basics, Python/JS examples">
       <div class="card-top">
         <div>
           <p class="rank-label">Rank #14</p>
@@ -381,7 +382,7 @@
       </div>
     </article>
     
-    <article class="course-card" data-course-card data-slug="full-stack-deep-learning-bootcamp" data-price="free" data-level="Advanced" data-provider="full-stack-deep-learning" data-topics="ai-engineering llms deep-learning" data-keywords="Full Stack Deep Learning MLOps evaluation data pipelines deployment LLM systems">
+    <article class="course-card" data-course-card data-slug="full-stack-deep-learning-bootcamp" data-price="free" data-level="Advanced" data-provider="full-stack-deep-learning" data-topics="ai-engineering llms deep-learning" data-keywords="Full Stack Deep Learning MLOps evaluation data pipelines deployment LLM systems" data-pace="Self-paced" data-credential="No" data-cost="Free lecture series and resources." data-requirements="Solid Python and ML fundamentals." data-skills="MLOps, evaluation, data pipelines, deployment, LLM systems">
       <div class="card-top">
         <div>
           <p class="rank-label">Rank #15</p>
@@ -403,7 +404,7 @@
       </div>
     </article>
     
-    <article class="course-card" data-course-card data-slug="machine-learning-with-python-linear-models-to-deep-learning" data-price="freemium" data-level="Intermediate" data-provider="edx" data-topics="machine-learning deep-learning" data-keywords="MITx linear models optimization deep learning basics theory">
+    <article class="course-card" data-course-card data-slug="machine-learning-with-python-linear-models-to-deep-learning" data-price="freemium" data-level="Intermediate" data-provider="edx" data-topics="machine-learning deep-learning" data-keywords="MITx linear models optimization deep learning basics theory" data-pace="10-14 hours/week" data-credential="Optional paid certificate" data-cost="Free audit path with paid certificate option." data-requirements="Python, probability, linear algebra, and calculus comfort." data-skills="linear models, optimization, deep learning basics, theory">
       <div class="card-top">
         <div>
           <p class="rank-label">Rank #16</p>
@@ -425,7 +426,7 @@
       </div>
     </article>
     
-    <article class="course-card" data-course-card data-slug="ai-programming-with-python-nanodegree" data-price="paid" data-level="Beginner" data-provider="udacity" data-topics="ai-fundamentals deep-learning" data-keywords="Udacity Python PyTorch basics project work AI workflow fundamentals">
+    <article class="course-card" data-course-card data-slug="ai-programming-with-python-nanodegree" data-price="paid" data-level="Beginner" data-provider="udacity" data-topics="ai-fundamentals deep-learning" data-keywords="Udacity Python PyTorch basics project work AI workflow fundamentals" data-pace="10 hours/week" data-credential="Yes" data-cost="Paid Nanodegree subscription." data-requirements="No deep background required, but persistence helps." data-skills="Python, PyTorch basics, project work, AI workflow fundamentals">
       <div class="card-top">
         <div>
           <p class="rank-label">Rank #17</p>
@@ -447,7 +448,7 @@
       </div>
     </article>
     
-    <article class="course-card" data-course-card data-slug="ai-for-everyone" data-price="freemium" data-level="Beginner" data-provider="coursera" data-topics="ai-fundamentals generative-ai" data-keywords="DeepLearning.AI AI literacy team adoption strategy workflow framing">
+    <article class="course-card" data-course-card data-slug="ai-for-everyone" data-price="freemium" data-level="Beginner" data-provider="coursera" data-topics="ai-fundamentals generative-ai" data-keywords="DeepLearning.AI AI literacy team adoption strategy workflow framing" data-pace="Self-paced" data-credential="Yes" data-cost="Subscription with free trial or audit-style access depending on region." data-requirements="None." data-skills="AI literacy, team adoption, strategy, workflow framing">
       <div class="card-top">
         <div>
           <p class="rank-label">Rank #18</p>
@@ -469,7 +470,7 @@
       </div>
     </article>
     
-    <article class="course-card" data-course-card data-slug="ai-agentic-design-patterns-with-autogen" data-price="free" data-level="Intermediate" data-provider="deeplearning-ai" data-topics="ai-engineering llms generative-ai" data-keywords="DeepLearning.AI AI agents orchestration tool use agent patterns">
+    <article class="course-card" data-course-card data-slug="ai-agentic-design-patterns-with-autogen" data-price="free" data-level="Intermediate" data-provider="deeplearning-ai" data-topics="ai-engineering llms generative-ai" data-keywords="DeepLearning.AI AI agents orchestration tool use agent patterns" data-pace="Self-paced" data-credential="No" data-cost="Free short course." data-requirements="Basic LLM API familiarity helps." data-skills="AI agents, orchestration, tool use, agent patterns">
       <div class="card-top">
         <div>
           <p class="rank-label">Rank #19</p>
@@ -491,7 +492,7 @@
       </div>
     </article>
     
-    <article class="course-card" data-course-card data-slug="natural-language-processing-specialization" data-price="paid" data-level="Intermediate" data-provider="coursera" data-topics="llms deep-learning machine-learning" data-keywords="DeepLearning.AI NLP sequence models attention text processing">
+    <article class="course-card" data-course-card data-slug="natural-language-processing-specialization" data-price="paid" data-level="Intermediate" data-provider="coursera" data-topics="llms deep-learning machine-learning" data-keywords="DeepLearning.AI NLP sequence models attention text processing" data-pace="10 hours/week" data-credential="Yes" data-cost="Paid specialization with subscription access." data-requirements="Python plus intermediate ML/deep learning comfort." data-skills="NLP, sequence models, attention, text processing">
       <div class="card-top">
         <div>
           <p class="rank-label">Rank #20</p>
@@ -518,6 +519,21 @@
           <span id="page-status" class="muted">Page 1 of 1</span>
           <button id="page-next" class="page-button">Next →</button>
         </div>
+        <div id="compare-tray" hidden>
+          <span id="compare-count" role="status"></span>
+          <button class="page-button" id="compare-open" type="button" aria-haspopup="dialog">Compare</button>
+          <button class="page-button" id="compare-reset" type="button" aria-label="Clear comparison">Clear</button>
+        </div>
+        <dialog id="comparison" aria-labelledby="compare-title">
+          <div class="compare-head">
+            <h2 id="compare-title">Compare courses</h2>
+            <button type="button" class="page-button" id="compare-copy">Copy link</button>
+            <button type="button" class="page-button" id="compare-close" autofocus>Close</button>
+          </div>
+          <p id="compare-message" role="status"></p>
+          <input id="compare-link" aria-label="Comparison link" readonly hidden>
+          <div id="compare-grid"></div>
+        </dialog>
       </section>
 
       <div class="two-col-grid">

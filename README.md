@@ -14,6 +14,8 @@ Created by **[Diego Marinho](https://dmoliveira.github.io/my-cv-public/cv/human/
 - curated directory of high-signal AI courses
 - free, paid, and free-to-audit filtering
 - shareable filters and pagination, plus a shortlist saved in the current browser
+- schedule and certificate filters, and a two- or three-course comparison with a shareable link
+- save from a topic, provider or detail page and return to **Saved** in the directory
 - topic landing pages and selective provider landing pages
 - course detail pages with editorial notes, skills, prerequisites, and pricing context
 - methodology, sitemap, robots.txt, JSON-LD, and canonical tags

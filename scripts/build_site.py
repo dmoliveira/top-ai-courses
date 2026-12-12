@@ -235,7 +235,7 @@ def provider_map(data: dict) -> dict:
 
 def course_card(course: dict, depth: int, *, searchable: bool = False) -> str:
     course_href = page_link(f"courses/{course['slug']}.html", depth)
-    attributes = ""
+    attributes = f' data-slug="{escape(course["slug"])}"'
     if searchable:
         fields = {
             "slug": course["slug"],
@@ -244,6 +244,11 @@ def course_card(course: dict, depth: int, *, searchable: bool = False) -> str:
             "provider": course["platform_slug"],
             "topics": " ".join(course["topics"]),
             "keywords": " ".join([course["partner_name"], *course["skills"]]),
+            "pace": course["commitment"],
+            "credential": course["certificate"],
+            "cost": course["price_summary"],
+            "requirements": course["prerequisites"],
+            "skills": ", ".join(course["skills"]),
         }
         attributes = "".join(f' data-{key}="{escape(value)}"' for key, value in fields.items())
     topic_tags = "".join(
@@ -347,16 +352,32 @@ def build_home(data: dict) -> tuple[str, str]:
           <select id=\"level-filter\" aria-label=\"Filter by level\"><option value=\"\">All levels</option><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select>
           <select id=\"topic-filter\" aria-label=\"Filter by topic\"><option value=\"\">All topics</option>{topic_select}</select>
           <select id=\"provider-filter\" aria-label=\"Filter by provider\"><option value=\"\">All providers</option>{provider_select}</select>
+          <select id="pace-filter" aria-label="Filter by commitment"><option value="">All schedules</option><option value="self">Self-paced</option><option value="weekly">Weekly hours</option></select>
+          <select id="credential-filter" aria-label="Filter by certificate"><option value="">Any certificate</option><option value="Yes">Certificate offered</option><option value="Optional paid certificate">Optional paid certificate</option><option value="No">No certificate</option></select>
           <button id=\"clear-filters\" class=\"page-button quiet-button\" type=\"button\">Clear</button>
         </div>
         <p id="directory-count" class="muted" role="status" tabindex="-1">Showing all {len(courses)} curated courses.</p>
-        <p id="save-status" role="status"></p>
         {course_list(cards, 'No courses match. Try a different search or clear the filters.')}
         <div id=\"directory-pagination\" class=\"pagination-bar\" hidden>
           <button id=\"page-prev\" class=\"page-button\">← Prev</button>
           <span id=\"page-status\" class=\"muted\">Page 1 of 1</span>
           <button id=\"page-next\" class=\"page-button\">Next →</button>
         </div>
+        <div id="compare-tray" hidden>
+          <span id="compare-count" role="status"></span>
+          <button class="page-button" id="compare-open" type="button" aria-haspopup="dialog">Compare</button>
+          <button class="page-button" id="compare-reset" type="button" aria-label="Clear comparison">Clear</button>
+        </div>
+        <dialog id="comparison" aria-labelledby="compare-title">
+          <div class="compare-head">
+            <h2 id="compare-title">Compare courses</h2>
+            <button type="button" class="page-button" id="compare-copy">Copy link</button>
+            <button type="button" class="page-button" id="compare-close" autofocus>Close</button>
+          </div>
+          <p id="compare-message" role="status"></p>
+          <input id="compare-link" aria-label="Comparison link" readonly hidden>
+          <div id="compare-grid"></div>
+        </dialog>
       </section>
 
       <div class=\"two-col-grid\">
@@ -494,7 +515,7 @@ def build_course_page(course: dict) -> tuple[str, str]:
           <span class=\"badge\">{escape(course['duration'])}</span>
           <span class=\"badge\">Score {course['editorial_score']}/100</span>
         </div>
-        <div class=\"hero-nav\">
+        <div class="hero-nav" data-save-detail="{escape(course['slug'])}">
           <a class=\"hero-primary\" href=\"{escape(course['course_url'])}\" target=\"_blank\" rel=\"noreferrer\">Visit official course</a>
           <a class=\"hero-secondary\" href=\"../methodology.html\">Read methodology</a>
         </div>
