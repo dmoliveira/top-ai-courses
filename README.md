@@ -16,6 +16,7 @@ Created by **[Diego Marinho](https://dmoliveira.github.io/my-cv-public/cv/human/
 - shareable filters and pagination, plus a shortlist saved in the current browser
 - schedule and certificate filters, and a two- or three-course comparison with a shareable link
 - save from a topic, provider or detail page and return to **Saved** in the directory
+- mark saved courses complete, hide finished courses and download a Markdown study plan with links, schedules and skills for every saved course across pages
 - topic landing pages and selective provider landing pages
 - course detail pages with editorial notes, skills, prerequisites, and pricing context
 - methodology, sitemap, robots.txt, JSON-LD, and canonical tags

@@ -356,6 +356,15 @@ def build_home(data: dict) -> tuple[str, str]:
           <select id="credential-filter" aria-label="Filter by certificate"><option value="">Any certificate</option><option value="Yes">Certificate offered</option><option value="Optional paid certificate">Optional paid certificate</option><option value="No">No certificate</option></select>
           <button id=\"clear-filters\" class=\"page-button quiet-button\" type=\"button\">Clear</button>
         </div>
+        <section class="study-plan" id="study-plan" aria-labelledby="plan-heading" hidden>
+          <div>
+            <h3 id="plan-heading">My study plan</h3>
+            <span id="plan-summary" role="status"></span>
+            <progress aria-label="Saved courses completed" id="plan-progress" value="0" max="1"></progress>
+          </div>
+          <label class="course-check"><input type="checkbox" id="unfinished-only"> Hide completed</label>
+          <button class="page-button" id="plan-export" type="button">Download all saved (.md)</button>
+        </section>
         <p id="directory-count" class="muted" role="status" tabindex="-1">Showing all {len(courses)} curated courses.</p>
         {course_list(cards, 'No courses match. Try a different search or clear the filters.')}
         <div id=\"directory-pagination\" class=\"pagination-bar\" hidden>

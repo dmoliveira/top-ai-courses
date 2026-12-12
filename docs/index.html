@@ -72,6 +72,15 @@
           <select id="credential-filter" aria-label="Filter by certificate"><option value="">Any certificate</option><option value="Yes">Certificate offered</option><option value="Optional paid certificate">Optional paid certificate</option><option value="No">No certificate</option></select>
           <button id="clear-filters" class="page-button quiet-button" type="button">Clear</button>
         </div>
+        <section class="study-plan" id="study-plan" aria-labelledby="plan-heading" hidden>
+          <div>
+            <h3 id="plan-heading">My study plan</h3>
+            <span id="plan-summary" role="status"></span>
+            <progress aria-label="Saved courses completed" id="plan-progress" value="0" max="1"></progress>
+          </div>
+          <label class="course-check"><input type="checkbox" id="unfinished-only"> Hide completed</label>
+          <button class="page-button" id="plan-export" type="button">Download all saved (.md)</button>
+        </section>
         <p id="directory-count" class="muted" role="status" tabindex="-1">Showing all 20 curated courses.</p>
         <div id="course-grid" class="course-grid">
     <article class="course-card" data-course-card data-slug="machine-learning-specialization" data-price="freemium" data-level="Beginner" data-provider="coursera" data-topics="machine-learning ai-fundamentals" data-keywords="DeepLearning.AI + Stanford Online supervised learning neural networks decision trees model evaluation Python" data-pace="10 hours/week" data-credential="Yes" data-cost="Subscription with free trial; audit availability varies by module." data-requirements="Basic Python and comfort with high-school algebra." data-skills="supervised learning, neural networks, decision trees, model evaluation, Python">

@@ -1,5 +1,6 @@
 const THEME_KEY = "top-ai-courses-theme";
 const SAVED_KEY = "top-ai-courses-saved";
+const COMPLETE_KEY = "top-ai-courses-completed";
 
 function initTheme() {
   const system = window.matchMedia("(prefers-color-scheme: dark)");
@@ -32,17 +33,33 @@ function initTheme() {
 
 const byId = id => document.getElementById(id);
 const saved = new Set();
+const completed = new Set();
 let temporary = false;
 
 function initShortlist() {
   const buttons = [];
+  function store(key, entries, actions) {
+    try {
+      localStorage.setItem(key, JSON.stringify([...entries]));
+    } catch {
+      temporary = true;
+      const note = document.createElement("p");
+      note.id = "save-status";
+      note.setAttribute("role", "status");
+      byId("save-status")?.remove();
+      (byId("directory-controls") || actions).after(note);
+      note.textContent = "Storage is unavailable. Your study plan lasts until you leave this page.";
+    }
+  }
   function refresh() {
     if (temporary) return;
-    try {
-      const ids = JSON.parse(localStorage.getItem(SAVED_KEY) || "[]");
-      saved.clear();
-      if (Array.isArray(ids)) for (const id of ids) saved.add(id);
-    } catch { /* A shortlist still works without persistence. */ }
+    for (const [key, entries] of [[SAVED_KEY, saved], [COMPLETE_KEY, completed]]) {
+      try {
+        const ids = JSON.parse(localStorage.getItem(key) || "[]");
+        entries.clear();
+        if (Array.isArray(ids)) for (const id of ids) entries.add(id);
+      } catch { /* A shortlist still works without persistence. */ }
+    }
     for (const update of buttons) update();
     window.dispatchEvent(new Event("shortlist"));
   }
@@ -54,38 +71,67 @@ function initShortlist() {
     button.type = "button";
     button.className = "page-button save-course";
     button.setAttribute("aria-label", `Save ${title}`);
+    const label = document.createElement("label");
+    label.className = "course-check";
+    const check = document.createElement("input");
+    check.type = "checkbox";
+    check.setAttribute("aria-label", `Completed: ${title}`);
+    label.append(check, "Completed");
+    check.onchange = () => {
+      if (check.checked) completed.add(slug);
+      else completed.delete(slug);
+      store(COMPLETE_KEY, completed, actions);
+      window.dispatchEvent(new Event("shortlist"));
+      if (node.hidden) byId("unfinished-only")?.focus();
+    };
     function update() {
       const active = saved.has(slug);
       button.textContent = active ? "★ Saved" : "☆ Save";
       button.setAttribute("aria-pressed", String(active));
+      label.hidden = !active;
+      check.checked = completed.has(slug);
     }
     buttons.push(update);
     button.onclick = () => {
       if (saved.has(slug)) saved.delete(slug);
       else saved.add(slug);
-      try {
-        localStorage.setItem(SAVED_KEY, JSON.stringify([...saved]));
-      } catch {
-        temporary = true;
-        const note = document.createElement("p");
-        note.id = "save-status";
-        note.setAttribute("role", "status");
-        byId("save-status")?.remove();
-        actions.after(note);
-        note.textContent = "Storage is unavailable. Your shortlist lasts until you leave this page.";
-      }
+      store(SAVED_KEY, saved, actions);
       update();
       window.dispatchEvent(new Event("shortlist"));
       if (node.hidden) byId("saved-only")?.focus();
     };
-    actions.append(button);
+    actions.append(button, label);
+    if (node.dataset.saveDetail) {
+      const plan = document.createElement("a");
+      plan.href = "../index.html?saved=1#directory";
+      plan.className = "text-link";
+      plan.textContent = "My study plan →";
+      actions.append(plan);
+    }
   }
   if (!buttons.length) return;
   refresh();
   window.addEventListener("storage", event => {
-    if (!event.key || event.key === SAVED_KEY) refresh();
+    if (!event.key || event.key === SAVED_KEY || event.key === COMPLETE_KEY) refresh();
   });
   window.addEventListener("pageshow", event => { if (event.persisted) refresh(); });
+}
+
+function exportPlan(courses) {
+  const lines = ["# My AI study plan", ""];
+  for (const { card, title, slug } of courses) {
+    if (!saved.has(slug)) continue;
+    const link = card.querySelector(".compact-link").href;
+    const duration = card.querySelector(".meta-cluster span:last-child").textContent;
+    lines.push(`- [${completed.has(slug) ? "x" : " "}] [${title}](<${link}>)`,
+      `  - ${duration} · ${card.dataset.pace} · ${card.dataset.cost}`,
+      `  - Skills: ${card.dataset.skills}`, "");
+  }
+  const download = document.createElement("a");
+  download.href = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" }));
+  download.download = "ai-study-plan.md";
+  download.click();
+  setTimeout(() => URL.revokeObjectURL(download.href), 1000);
 }
 
 function initComparison(courses, params) {
@@ -214,6 +260,7 @@ function initDirectory() {
   const count = byId("directory-count");
   const empty = byId("directory-empty");
   const savedOnly = byId("saved-only");
+  const unfinished = byId("unfinished-only");
   const previous = byId("page-prev");
   const next = byId("page-next");
   const filters = {
@@ -225,6 +272,7 @@ function initDirectory() {
   const pageSize = 12;
   let page = Math.max(1, parseInt(params.get("page"), 10) || 1);
   let onlySaved = params.get("saved") === "1";
+  unfinished.checked = onlySaved && params.get("unfinished") === "1";
   const courses = Array.from(document.querySelectorAll("#course-grid [data-course-card]"), card => {
     const { slug, topics, keywords, level, price, provider, credential, requirements } = card.dataset;
     const text = `${card.textContent} ${topics} ${keywords} ${requirements}`.toLowerCase().replaceAll("-", " ");
@@ -233,10 +281,17 @@ function initDirectory() {
     return { card, slug, title, topics: topics.split(" "), level, price, provider, text, pace, credential };
   });
 
+  byId("plan-export").onclick = () => exportPlan(courses);
   function draw() {
+    const plan = courses.filter(course => saved.has(course.slug));
+    const done = plan.filter(course => completed.has(course.slug)).length;
+    byId("study-plan").hidden = !onlySaved || !plan.length;
+    byId("plan-summary").textContent = `${done} of ${plan.length} saved courses complete`;
+    byId("plan-progress").max = plan.length || 1;
+    byId("plan-progress").value = done;
     const words = filters.q.value.toLowerCase().split(/[\s-]+/).filter(Boolean);
-    const matches = courses.filter(course =>
-      (!onlySaved || saved.has(course.slug))
+    const matches = (onlySaved ? plan : courses).filter(course =>
+      (!onlySaved || !unfinished.checked || !completed.has(course.slug))
       && (!filters.price.value || filters.price.value === course.price)
       && (!filters.level.value || filters.level.value === course.level)
       && (!filters.provider.value || filters.provider.value === course.provider)
@@ -253,15 +308,16 @@ function initDirectory() {
       const hidden = !visible.has(course);
       if (course.card.hidden !== hidden) course.card.hidden = hidden;
     }
-    const savedCount = courses.filter(course => saved.has(course.slug)).length;
-    savedOnly.textContent = `★ Saved (${savedCount})`;
+    savedOnly.textContent = `★ Saved (${plan.length})`;
     savedOnly.setAttribute("aria-pressed", String(onlySaved));
     count.textContent = matches.length
       ? `Showing ${start + 1}–${start + visible.size} of ${matches.length} ${matches.length === 1 ? "course" : "courses"}`
       : "No matching courses";
     empty.hidden = matches.length > 0;
-    empty.textContent = onlySaved && !savedCount
+    empty.textContent = onlySaved && !plan.length
       ? "Your shortlist is empty. Turn off Saved and select ☆ Save on a course."
+      : onlySaved && unfinished.checked && done === plan.length
+      ? "All saved courses complete! Turn off Hide completed to review them."
       : "Try a different search or clear the filters.";
     byId("directory-pagination").hidden = pages === 1;
     previous.disabled = page === 1;
@@ -270,6 +326,7 @@ function initDirectory() {
 
     const url = new URL(location.href);
     const state = { saved: onlySaved ? "1" : "", page: page > 1 ? String(page) : "" };
+    state.unfinished = onlySaved && unfinished.checked ? "1" : "";
     for (const [key, control] of Object.entries(filters)) state[key] = control.value.trim();
     for (const [key, value] of Object.entries(state)) {
       if (value) url.searchParams.set(key, value);
@@ -291,9 +348,11 @@ function initDirectory() {
     onlySaved = !onlySaved;
     resetPage();
   });
+  unfinished.addEventListener("change", resetPage);
   byId("clear-filters").addEventListener("click", () => {
     for (const control of Object.values(filters)) control.value = "";
     onlySaved = false;
+    unfinished.checked = false;
     resetPage();
     filters.q.focus();
   });
