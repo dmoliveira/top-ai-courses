@@ -352,7 +352,7 @@ def build_home(data: dict) -> tuple[str, str]:
           <select id=\"level-filter\" aria-label=\"Filter by level\"><option value=\"\">All levels</option><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select>
           <select id=\"topic-filter\" aria-label=\"Filter by topic\"><option value=\"\">All topics</option>{topic_select}</select>
           <select id=\"provider-filter\" aria-label=\"Filter by provider\"><option value=\"\">All providers</option>{provider_select}</select>
-          <select id="pace-filter" aria-label="Filter by commitment"><option value="">All schedules</option><option value="self">Self-paced</option><option value="weekly">Weekly hours</option></select>
+          <select id="pace-filter" aria-label="Filter by commitment"><option value="">All schedules</option><option value="short">Up to 2 hours</option><option value="day">Up to 10 hours</option><option value="self">Self-paced</option><option value="weekly">Weekly hours</option></select>
           <select id="credential-filter" aria-label="Filter by certificate"><option value="">Any certificate</option><option value="Yes">Certificate offered</option><option value="Optional paid certificate">Optional paid certificate</option><option value="No">No certificate</option></select>
           <button id=\"clear-filters\" class=\"page-button quiet-button\" type=\"button\">Clear</button>
         </div>
@@ -366,6 +366,18 @@ def build_home(data: dict) -> tuple[str, str]:
           <button class="page-button" id="plan-export" type="button">Download all saved (.md)</button>
           <div class="plan-sequence">
             <a class="text-link" id="plan-next"></a>
+            <div class="plan-budget">
+              <label>Study time
+                <select id="weekly-hours">
+                  <option value="2">2 hours/week</option>
+                  <option value="5" selected>5 hours/week</option>
+                  <option value="10">10 hours/week</option>
+                  <option value="15">15 hours/week</option>
+                </select>
+              </label>
+              <span id="plan-estimate" role="status"></span>
+            </div>
+            <p class="muted" id="estimate-note">Estimates use listed hours or weekly commitments, with 52 weeks per year. Lesson counts alone don’t give a duration.</p>
             <details>
               <summary>Arrange study order</summary>
               <p class="muted">Use the arrow buttons or Alt + ↑/↓ on a row. Saved results follow this order.</p>

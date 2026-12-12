@@ -20,6 +20,7 @@ Created by **[Diego Marinho](https://dmoliveira.github.io/my-cv-public/cv/human/
 - save directly from a comparison and arrange your study order in **Saved**. The next unfinished course and Markdown export follow that order, even when the directory is filtered.
 - check off courses directly in **Arrange study order**, even on another results page. Course details link back to the selected card, study plan row or open comparison with your filters restored.
 - Saved results follow your plan order. Use **Alt + ↑/↓** on a plan row to move it. On another browser, open **Saved → Import a study plan** and select the downloaded Markdown file. Imports append new courses and merge checked boxes without reopening earlier work.
+- Filter for courses that fit in 2 or 10 hours. In **Saved**, choose a weekly study budget to estimate remaining weeks across your whole plan. The Markdown export includes the estimate. Durations use listed hours or weekly commitments, with 52 weeks per year. Open-ended estimates stay open-ended and courses without hours are counted separately.
 - topic landing pages and selective provider landing pages
 - course detail pages with editorial notes, skills, prerequisites, and pricing context
 - methodology, sitemap, robots.txt, JSON-LD, and canonical tags

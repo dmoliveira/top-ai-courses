@@ -39,7 +39,7 @@ let temporary = false;
 function directoryState() {
   const current = new URLSearchParams(location.search);
   const params = new URLSearchParams();
-  for (const key of ["q", "price", "level", "topic", "provider", "pace", "certificate", "saved", "unfinished", "page", "compare"]) {
+  for (const key of ["q", "price", "level", "topic", "provider", "pace", "certificate", "saved", "unfinished", "page", "compare", "hours"]) {
     if (current.get(key)) params.set(key, current.get(key));
   }
   return params;
@@ -228,8 +228,44 @@ function initPlanImport(courses, saveOrder) {
   };
 }
 
-function exportPlan(courses) {
-  const lines = ["# My AI study plan", ""];
+function courseHours(duration, pace) {
+  const hours = /^(\d+)(?:[-–](\d+)|(\+))? hours?$/.exec(duration);
+  if (hours) return { min: Number(hours[1]), max: hours[3] ? Infinity : Number(hours[2] || hours[1]) };
+  const length = /^(\d+) (weeks?|months?)$/.exec(duration);
+  const weekly = /^(\d+)(?:[-–](\d+))? hours?\/week$/.exec(pace);
+  if (!length || !weekly) return null;
+  const weeks = Number(length[1]) * (length[2].startsWith("month") ? 52 / 12 : 1);
+  return { min: weeks * Number(weekly[1]), max: weeks * Number(weekly[2] || weekly[1]) };
+}
+
+function weeksAt(hours, budget) {
+  if (!hours) return "Hours not listed";
+  const low = Math.ceil(hours.min / budget);
+  const high = Math.ceil(hours.max / budget);
+  if (!Number.isFinite(high)) return `At least ${low} ${low === 1 ? "week" : "weeks"}`;
+  if (low !== high) return `About ${low}–${high} weeks`;
+  return `About ${low} ${low === 1 ? "week" : "weeks"}`;
+}
+
+function remainingTime(plan, budget) {
+  const remaining = plan.filter(course => !completed.has(course.slug));
+  if (!remaining.length) return "All courses complete.";
+  const total = { min: 0, max: 0 };
+  let unknown = 0;
+  for (const { hours } of remaining) {
+    if (!hours) unknown++;
+    else {
+      total.min += hours.min;
+      total.max += hours.max;
+    }
+  }
+  if (unknown === remaining.length) return "No hour estimates for the remaining courses.";
+  const extra = unknown ? ` Plus ${unknown} ${unknown === 1 ? "course" : "courses"} without hour estimates.` : "";
+  return `${weeksAt(total, budget)} remaining.${extra}`;
+}
+
+function exportPlan(courses, budget) {
+  const lines = ["# My AI study plan", "", `At ${budget} hours/week: ${remainingTime(courses, budget)}`, ""];
   for (const { card, title, slug } of courses) {
     const link = card.querySelector(".compact-link").href;
     const duration = card.querySelector(".meta-cluster span:last-child").textContent;
@@ -250,7 +286,27 @@ function initPlan(courses, saveOrder) {
   const status = byId("order-status");
   const index = new Map(courses.map(course => [course.slug, course]));
   const rows = new Map();
+  const hours = byId("weekly-hours");
+  hours.value = new URLSearchParams(location.search).get("hours") || "5";
+  if (!hours.value) hours.value = "5";
   let plan = [];
+  function estimate() {
+    const budget = Number(hours.value);
+    byId("plan-estimate").textContent = remainingTime(plan, budget);
+    for (const course of plan) {
+      const time = rows.get(course).querySelector("small");
+      const label = completed.has(course.slug) ? "" : weeksAt(course.hours, budget);
+      if (time.textContent !== label) time.textContent = label;
+      time.hidden = !label;
+    }
+  }
+  hours.onchange = () => {
+    const url = new URL(location.href);
+    if (hours.value === "5") url.searchParams.delete("hours");
+    else url.searchParams.set("hours", hours.value);
+    history.replaceState(history.state, "", url);
+    estimate();
+  };
   function move(course, offset) {
     const from = plan.indexOf(course);
     const to = from + offset;
@@ -289,7 +345,7 @@ function initPlan(courses, saveOrder) {
       button.onclick = () => move(course, offset);
       body.append(button);
     }
-    row.append(body);
+    row.append(body, document.createElement("small"));
     return row;
   }
   function sync() {
@@ -314,12 +370,13 @@ function initPlan(courses, saveOrder) {
     if (order.children.length !== ordered.length || ordered.some((row, i) => order.children[i] !== row)) {
       order.replaceChildren(...ordered);
     }
+    estimate();
     if (focused && (document.activeElement !== focused || focused.disabled)) {
       const fallback = focused.isConnected ? focused.closest("li").querySelector("a") : byId("saved-only");
       (focused.isConnected && !focused.disabled ? focused : fallback).focus({ preventScroll: true });
     }
   }
-  byId("plan-export").onclick = () => exportPlan(plan);
+  byId("plan-export").onclick = () => exportPlan(plan, Number(hours.value));
   initPlanImport(courses, saveOrder);
   window.addEventListener("shortlist", sync);
   sync();
@@ -490,7 +547,8 @@ function initDirectory() {
     const text = `${card.textContent} ${topics} ${keywords} ${requirements}`.toLowerCase().replaceAll("-", " ");
     const title = card.querySelector("h3").textContent;
     const pace = card.dataset.pace === "Self-paced" ? "self" : "weekly";
-    return { card, slug, title, topics: topics.split(" "), level, price, provider, text, pace, credential };
+    const hours = courseHours(card.querySelector(".meta-cluster span:last-child").textContent, card.dataset.pace);
+    return { card, slug, title, topics: topics.split(" "), level, price, provider, text, pace, hours, credential };
   });
 
   const catalog = new Map(courses.map(course => [course.slug, course]));
@@ -504,12 +562,13 @@ function initDirectory() {
     byId("plan-progress").max = plan.length || 1;
     byId("plan-progress").value = done;
     const words = filters.q.value.toLowerCase().split(/[\s-]+/).filter(Boolean);
+    const limit = { short: 2, day: 10 }[filters.pace.value];
     const matches = (onlySaved ? plan : courses).filter(course =>
       (!onlySaved || !unfinished.checked || !completed.has(course.slug))
       && (!filters.price.value || filters.price.value === course.price)
       && (!filters.level.value || filters.level.value === course.level)
       && (!filters.provider.value || filters.provider.value === course.provider)
-      && (!filters.pace.value || filters.pace.value === course.pace)
+      && (limit ? course.hours?.max <= limit : !filters.pace.value || filters.pace.value === course.pace)
       && (!filters.certificate.value || filters.certificate.value === course.credential)
       && (!filters.topic.value || course.topics.includes(filters.topic.value))
       && words.every(word => course.text.includes(word))
