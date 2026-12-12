@@ -115,12 +115,17 @@ function initShortlist() {
     if (!event.key || event.key === SAVED_KEY || event.key === COMPLETE_KEY) refresh();
   });
   window.addEventListener("pageshow", event => { if (event.persisted) refresh(); });
+  return slugs => {
+    saved.clear();
+    for (const slug of slugs) saved.add(slug);
+    store(SAVED_KEY, saved, byId("study-plan"));
+    window.dispatchEvent(new Event("shortlist"));
+  };
 }
 
 function exportPlan(courses) {
   const lines = ["# My AI study plan", ""];
   for (const { card, title, slug } of courses) {
-    if (!saved.has(slug)) continue;
     const link = card.querySelector(".compact-link").href;
     const duration = card.querySelector(".meta-cluster span:last-child").textContent;
     lines.push(`- [${completed.has(slug) ? "x" : " "}] [${title}](<${link}>)`,
@@ -134,6 +139,68 @@ function exportPlan(courses) {
   setTimeout(() => URL.revokeObjectURL(download.href), 1000);
 }
 
+function initPlan(courses, saveOrder) {
+  const order = byId("plan-order");
+  const next = byId("plan-next");
+  const status = byId("order-status");
+  const index = new Map(courses.map(course => [course.slug, course]));
+  const rows = new Map();
+  let plan = [];
+  function move(course, offset) {
+    const from = plan.indexOf(course);
+    const to = from + offset;
+    if (from < 0 || to < 0 || to >= plan.length) return;
+    const ids = plan.map(item => item.slug);
+    [ids[from], ids[to]] = [ids[to], ids[from]];
+    saveOrder(ids);
+    const buttons = rows.get(course).querySelectorAll("button");
+    const moved = buttons[offset < 0 ? 0 : 1];
+    (moved.disabled ? rows.get(course).querySelector("button:enabled") : moved).focus();
+    status.textContent = `${course.title} moved to ${to + 1} of ${plan.length}.`;
+  }
+  function makeRow(course) {
+    const row = document.createElement("li");
+    const body = document.createElement("div");
+    const link = course.card.querySelector("h3 a").cloneNode(true);
+    body.append(link);
+    for (const [label, symbol, offset] of [["earlier", "↑", -1], ["later", "↓", 1]]) {
+      const button = document.createElement("button");
+      button.className = "page-button";
+      button.textContent = symbol;
+      button.setAttribute("aria-label", `Move ${course.title} ${label}`);
+      button.onclick = () => move(course, offset);
+      body.append(button);
+    }
+    row.append(body);
+    return row;
+  }
+  function sync() {
+    plan = Array.from(saved, slug => index.get(slug)).filter(Boolean);
+    const pending = plan.find(course => !completed.has(course.slug));
+    next.hidden = !pending;
+    if (pending) {
+      next.href = pending.card.querySelector("h3 a").href;
+      next.textContent = `Up next: ${pending.title} →`;
+    }
+    status.textContent = "";
+    const ordered = plan.map((course, i) => {
+      if (!rows.has(course)) rows.set(course, makeRow(course));
+      const row = rows.get(course);
+      const [earlier, later] = row.querySelectorAll("button");
+      earlier.disabled = !i;
+      later.disabled = i === plan.length - 1;
+      row.querySelector("a").textContent = `${completed.has(course.slug) ? "✓ " : ""}${course.title}`;
+      return row;
+    });
+    if (order.children.length !== ordered.length || ordered.some((row, i) => order.children[i] !== row)) {
+      order.replaceChildren(...ordered);
+    }
+  }
+  byId("plan-export").onclick = () => exportPlan(plan);
+  window.addEventListener("shortlist", sync);
+  sync();
+}
+
 function initComparison(courses, params) {
   const tray = byId("compare-tray");
   const dialog = byId("comparison");
@@ -143,6 +210,14 @@ function initComparison(courses, params) {
   const link = byId("compare-link");
   const bySlug = new Map(courses.map(course => [course.slug, course]));
   const selected = new Set();
+  function syncSaved() {
+    for (const button of grid.querySelectorAll("[data-plan-slug]")) {
+      const active = saved.has(button.dataset.planSlug);
+      button.textContent = active ? "★ Saved" : "☆ Save";
+      button.setAttribute("aria-pressed", String(active));
+    }
+  }
+  window.addEventListener("shortlist", syncSaved);
   for (const slug of (params.get("compare") || "").split(",")) {
     if (bySlug.has(slug) && selected.size < 3) selected.add(slug);
   }
@@ -195,6 +270,15 @@ function initComparison(courses, params) {
         if (name !== "Course") cell.append(label);
         cell.append(value(course));
         if (name === "Course") {
+          const save = document.createElement("button");
+          save.className = "page-button";
+          save.dataset.planSlug = course.slug;
+          save.setAttribute("aria-label", `Save ${course.title} to study plan`);
+          save.onclick = () => {
+            course.card.querySelector(".save-course").click();
+            message.textContent = saved.has(course.slug) ? "Added to study plan." : "Removed from study plan.";
+            if (temporary) message.textContent += " Changes last for this page only.";
+          };
           const remove = document.createElement("button");
           remove.className = "page-button remove-course";
           remove.textContent = "Remove";
@@ -208,12 +292,16 @@ function initComparison(courses, params) {
               byId("compare-reset").focus();
             }
           };
-          cell.append(remove);
+          const actions = document.createElement("div");
+          actions.className = "comparison-actions";
+          actions.append(save, remove);
+          cell.append(actions);
         }
         row.append(cell);
       }
       grid.append(row);
     }
+    syncSaved();
     if (!dialog.open) dialog.showModal();
     else byId("compare-close").focus();
     dialog.scrollTop = 0;
@@ -281,7 +369,6 @@ function initDirectory() {
     return { card, slug, title, topics: topics.split(" "), level, price, provider, text, pace, credential };
   });
 
-  byId("plan-export").onclick = () => exportPlan(courses);
   function draw() {
     const plan = courses.filter(course => saved.has(course.slug));
     const done = plan.filter(course => completed.has(course.slug)).length;
@@ -365,7 +452,8 @@ function initDirectory() {
     });
   }
   byId("directory-controls").hidden = savedOnly.hidden = false;
-  initShortlist();
+  const saveOrder = initShortlist();
+  initPlan(courses, saveOrder);
   initComparison(courses, params);
   window.addEventListener("shortlist", draw);
   draw();

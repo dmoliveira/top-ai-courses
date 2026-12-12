@@ -364,6 +364,14 @@ def build_home(data: dict) -> tuple[str, str]:
           </div>
           <label class="course-check"><input type="checkbox" id="unfinished-only"> Hide completed</label>
           <button class="page-button" id="plan-export" type="button">Download all saved (.md)</button>
+          <div class="plan-sequence">
+            <a class="text-link" id="plan-next"></a>
+            <details>
+              <summary>Arrange study order</summary>
+              <ol id="plan-order"></ol>
+              <span role="status" id="order-status"></span>
+            </details>
+          </div>
         </section>
         <p id="directory-count" class="muted" role="status" tabindex="-1">Showing all {len(courses)} curated courses.</p>
         {course_list(cards, 'No courses match. Try a different search or clear the filters.')}
