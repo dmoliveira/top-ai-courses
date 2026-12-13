@@ -645,7 +645,47 @@ function initDirectory() {
 
   const catalog = new Map(courses.map(course => [course.slug, course]));
   const grid = byId("course-grid");
+  const controls = byId("directory-controls");
+  const goals = document.createElement("div");
+  goals.className = "course-goals";
+  goals.setAttribute("role", "group");
+  goals.setAttribute("aria-label", "Quick course filters");
+  const routes = [
+    ["level", "Beginner", "Start from scratch", "Beginner courses"],
+    ["pace", "short", "Try it today", "Up to 2 hours"],
+    ["price", "free", "Study for free", "No course fee"],
+  ];
+  for (const [key, value, title, hint] of routes) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.goal = key;
+    const label = document.createElement("strong");
+    const note = document.createElement("span");
+    label.textContent = title;
+    note.textContent = hint;
+    button.append(label, note);
+    button.onclick = () => {
+      filters[key].value = filters[key].value === value ? "" : value;
+      resetPage();
+    };
+    goals.append(button);
+  }
+  controls.before(goals);
+  const more = document.createElement("button");
+  more.type = "button";
+  more.className = "page-button course-refine";
+  const extra = [filters.topic, filters.provider, filters.certificate];
+  more.setAttribute("aria-controls", extra.map(el => el.id).join(" "));
+  let expanded = extra.some(el => params.has(Object.keys(filters).find(key => filters[key] === el)));
+  more.onclick = () => { expanded = !expanded; draw(); };
+  filters.topic.before(more);
+  more.before(filters.pace, byId("clear-filters"));
   function draw() {
+    routes.forEach(([key, value], index) => goals.children[index].setAttribute("aria-pressed", String(filters[key].value === value)));
+    extra.forEach(el => { el.hidden = !expanded; });
+    const applied = extra.filter(el => el.value).length;
+    more.setAttribute("aria-expanded", String(expanded));
+    more.textContent = expanded ? "Fewer filters −" : `More filters${applied ? ` (${applied})` : ""} +`;
     const plan = Array.from(saved, slug => catalog.get(slug)).filter(Boolean);
     const done = plan.filter(course => completed.has(course.slug)).length;
     byId("study-plan").hidden = !onlySaved || !plan.length;
