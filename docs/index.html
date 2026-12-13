@@ -566,6 +566,14 @@
             <button type="button" class="page-button" id="compare-copy">Copy link</button>
             <button type="button" class="page-button" id="compare-close" autofocus>Close</button>
           </div>
+          <form id="compare-add">
+            <select id="compare-picker" aria-label="Add a course from the full directory" required></select>
+            <button class="page-button" type="submit">Add course</button>
+          </form>
+          <div class="compare-options">
+            <label>Study time <select id="compare-hours"></select></label>
+            <label><input type="checkbox" id="compare-differences"> Differences only</label>
+          </div>
           <p id="compare-message" role="status"></p>
           <input id="compare-link" aria-label="Comparison link" readonly hidden>
           <div id="compare-grid"></div>

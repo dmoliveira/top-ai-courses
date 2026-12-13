@@ -39,7 +39,7 @@ let temporary = false;
 function directoryState() {
   const current = new URLSearchParams(location.search);
   const params = new URLSearchParams();
-  for (const key of ["q", "price", "level", "topic", "provider", "pace", "certificate", "saved", "unfinished", "page", "compare", "hours"]) {
+  for (const key of ["q", "price", "level", "topic", "provider", "pace", "certificate", "saved", "unfinished", "page", "compare", "hours", "diff"]) {
     if (current.get(key)) params.set(key, current.get(key));
   }
   return params;
@@ -389,6 +389,56 @@ function initComparison(courses, params) {
   const grid = byId("compare-grid");
   const message = byId("compare-message");
   const link = byId("compare-link");
+  const add = byId("compare-add");
+  const picker = byId("compare-picker");
+  const differences = byId("compare-differences");
+  differences.checked = params.get("diff") === "1";
+  const hours = byId("compare-hours");
+  const budget = byId("weekly-hours");
+  hours.append(...Array.from(budget.options, option => option.cloneNode(true)));
+  const names = [...courses].sort((a, b) => a.title.localeCompare(b.title));
+  let copyId = 0;
+  function invalidateLink() {
+    copyId++;
+    link.hidden = true;
+    message.textContent = "";
+  }
+  function showDifferences() {
+    for (const row of grid.querySelectorAll("[data-same]")) {
+      row.hidden = differences.checked && !differences.disabled;
+    }
+  }
+  const estimateRow = document.createElement("section");
+  function updateEstimates() {
+    const heading = document.createElement("h3");
+    heading.textContent = `At ${hours.value} h/week`;
+    const values = new Set();
+    estimateRow.replaceChildren(heading);
+    for (const slug of selected) {
+      const course = bySlug.get(slug);
+      const cell = document.createElement("div");
+      const label = document.createElement("strong");
+      label.textContent = course.title;
+      const value = weeksAt(course.hours, Number(hours.value));
+      values.add(value);
+      cell.append(label, value);
+      estimateRow.append(cell);
+    }
+    estimateRow.toggleAttribute("data-same", values.size === 1);
+    estimateRow.hidden = false;
+    showDifferences();
+  }
+  differences.onchange = () => {
+    invalidateLink();
+    showDifferences();
+    updateUrl();
+  };
+  hours.onchange = () => {
+    budget.value = hours.value;
+    budget.dispatchEvent(new Event("change"));
+    invalidateLink();
+    updateEstimates();
+  };
   const bySlug = new Map(courses.map(course => [course.slug, course]));
   const selected = new Set();
   function syncSaved() {
@@ -404,26 +454,43 @@ function initComparison(courses, params) {
   }
   function sync() {
     tray.hidden = !selected.size;
-    open.disabled = selected.size < 2;
-    byId("compare-count").textContent = selected.size === 1 ? "Pick another course" : `${selected.size} of 3 selected`;
+    open.textContent = selected.size === 1 ? "Add another" : "Compare";
+    byId("compare-count").textContent = `${selected.size} of 3 selected`;
     for (const { slug, compare } of courses) {
       const active = selected.has(slug);
-      compare.setAttribute("aria-pressed", String(active));
+      if (compare.getAttribute("aria-pressed") !== String(active)) {
+        compare.setAttribute("aria-pressed", String(active));
+        compare.textContent = active ? "✓ Compare" : "Compare";
+      }
       compare.disabled = !active && selected.size === 3;
-      compare.textContent = active ? "✓ Compare" : "Compare";
     }
+    updateUrl();
+  }
+  function updateUrl() {
     const url = new URL(location.href);
     if (selected.size) url.searchParams.set("compare", [...selected].join(","));
     else url.searchParams.delete("compare");
+    if (selected.size && differences.checked) url.searchParams.set("diff", "1");
+    else url.searchParams.delete("diff");
     if (url.hash === "#comparison") url.hash = "";
     if (url.href !== location.href) history.replaceState(history.state, "", url);
   }
   function present() {
     const items = Array.from(selected, slug => bySlug.get(slug));
+    add.hidden = items.length === 3;
+    if (!add.hidden) {
+      picker.replaceChildren(new Option("Choose another course…", ""));
+      for (const course of names) {
+        if (!selected.has(course.slug)) picker.add(new Option(course.title, course.slug));
+      }
+    }
+    differences.disabled = items.length === 1;
+    differences.parentElement.hidden = differences.disabled;
+    grid.classList.toggle("single", items.length === 1);
+    hours.value = budget.value;
     grid.replaceChildren();
     grid.style.setProperty("--count", items.length);
-    message.textContent = "";
-    link.hidden = true;
+    invalidateLink();
     const fields = [
       ["Course", course => course.card.querySelector("h3 a").cloneNode(true)],
       ["Time", course => `${course.card.querySelector(".meta-cluster span:last-child").textContent} · ${course.card.dataset.pace}`],
@@ -444,12 +511,15 @@ function initComparison(courses, params) {
       const heading = document.createElement("h3");
       heading.textContent = name;
       row.append(heading);
+      const distinct = new Set();
       for (const course of items) {
         const cell = document.createElement("div");
         const label = document.createElement("strong");
         label.textContent = course.title;
         if (name !== "Course") cell.append(label);
-        cell.append(value(course));
+        const content = value(course);
+        distinct.add(content instanceof Node ? content.textContent : content);
+        cell.append(content);
         if (name === "Course") {
           const save = document.createElement("button");
           save.className = "page-button";
@@ -467,10 +537,13 @@ function initComparison(courses, params) {
           remove.onclick = () => {
             selected.delete(course.slug);
             sync();
-            if (selected.size > 1) present();
+            if (selected.size) {
+              present();
+              picker.focus();
+            }
             else {
               dialog.close();
-              byId("compare-reset").focus();
+              byId("directory-count").focus();
             }
           };
           const actions = document.createElement("div");
@@ -480,13 +553,26 @@ function initComparison(courses, params) {
         }
         row.append(cell);
       }
+      if (name !== "Course" && name !== "Provider" && distinct.size === 1) row.dataset.same = "";
       grid.append(row);
+      if (name === "Time") grid.append(estimateRow);
     }
+    updateEstimates();
     syncSaved();
     if (!dialog.open) dialog.showModal();
     else byId("compare-close").focus();
     dialog.scrollTop = 0;
   }
+  add.onsubmit = event => {
+    event.preventDefault();
+    const item = bySlug.get(picker.value);
+    if (!item || selected.has(item.slug) || selected.size >= 3) return;
+    selected.add(item.slug);
+    sync();
+    present();
+    (add.hidden ? hours : picker).focus();
+    message.textContent = `Added ${item.title}. ${selected.size} of 3 selected.`;
+  };
   for (const course of courses) {
     const button = document.createElement("button");
     button.type = "button";
@@ -506,14 +592,20 @@ function initComparison(courses, params) {
   };
   open.onclick = present;
   byId("compare-close").onclick = () => dialog.close();
+  dialog.addEventListener("close", invalidateLink);
   byId("compare-copy").onclick = async () => {
+    const request = ++copyId;
     const url = new URL(location.pathname, location.href);
     url.searchParams.set("compare", [...selected].join(","));
+    if (differences.checked) url.searchParams.set("diff", "1");
+    if (hours.value !== "5") url.searchParams.set("hours", hours.value);
     url.hash = "comparison";
     try {
       await navigator.clipboard.writeText(url.href);
+      if (request !== copyId || !dialog.open) return;
       message.textContent = "Comparison link copied.";
     } catch {
+      if (request !== copyId || !dialog.open) return;
       message.textContent = "Select and copy this comparison link:";
       link.value = url.href;
       link.hidden = false;
@@ -522,7 +614,7 @@ function initComparison(courses, params) {
   };
   const shared = location.hash === "#comparison";
   sync();
-  if (shared && selected.size > 1) present();
+  if (shared && selected.size) present();
 }
 
 function initDirectory() {

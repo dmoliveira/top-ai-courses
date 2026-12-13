@@ -15,6 +15,7 @@ Created by **[Diego Marinho](https://dmoliveira.github.io/my-cv-public/cv/human/
 - free, paid, and free-to-audit filtering
 - shareable filters and pagination, plus a shortlist saved in the current browser
 - schedule and certificate filters, and a two- or three-course comparison with a shareable link
+- Choose **Add another** to compare across filters. Change study hours to see estimates side by side, or hide matching details with **Differences only**. Shared comparisons retain both settings.
 - save from a topic, provider or detail page and return to **Saved** in the directory
 - mark saved courses complete, hide finished courses and download a Markdown study plan with links, schedules and skills for every saved course across pages
 - save directly from a comparison and arrange your study order in **Saved**. The next unfinished course and Markdown export follow that order, even when the directory is filtered.
